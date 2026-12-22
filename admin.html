@@ -16,7 +16,6 @@
     --tinta-suave: #6B5D52;
     --borde: #D9CBB4;
     --seguro: #2E7D4F;
-    --huaico: #B3261E;
     --error: #B3261E;
   }
   * { box-sizing: border-box; }
@@ -32,69 +31,86 @@
   h2 { font-size: 1.2rem; font-weight: 600; }
   p { margin: 0 0 .75rem; }
   .aviso { color: var(--tinta-suave); font-size: .92rem; }
-  .wrap { max-width: 1100px; margin: 0 auto; padding: 1.25rem; }
-  .cabecera { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; border-bottom: 1px solid var(--borde); padding-bottom: 1rem; margin-bottom: 1rem; }
+  .wrap { max-width: 1150px; margin: 0 auto; padding: 1.25rem; }
+  .cabecera {
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+    border-bottom: 1px solid var(--borde); padding-bottom: 1rem; margin-bottom: 1rem;
+  }
   .oculto { display: none !important; }
 
-  .tarjeta {
-    border: 1px solid var(--borde); border-radius: 6px; padding: 1rem; background: var(--papel);
-  }
+  .tarjeta { border: 1px solid var(--borde); border-radius: 6px; padding: 1rem; background: var(--papel); }
   .rejilla { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
-  @media (min-width: 860px) { .rejilla { grid-template-columns: 1fr 1fr; align-items: start; } }
+  @media (min-width: 900px) { .rejilla { grid-template-columns: 1.15fr 1fr; align-items: start; } }
 
   form { display: grid; gap: .75rem; }
   label { display: grid; gap: .25rem; font-size: .95rem; }
-  input, select {
+  input, select, textarea {
     font: inherit; padding: .5rem; border: 1px solid var(--borde);
     border-radius: 4px; background: #FFFDF8; color: var(--tinta);
   }
+  textarea { resize: vertical; min-height: 56px; }
+  input[type="color"] { padding: 2px; height: 40px; width: 100%; }
   .fila { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  @media (max-width: 520px) { .fila { grid-template-columns: 1fr; } }
+
   button {
     font: inherit; padding: .55rem .9rem; border-radius: 4px; cursor: pointer;
     border: 1px solid var(--tinta); background: var(--tinta); color: var(--papel);
   }
   button.secundario { background: transparent; color: var(--tinta); }
-  button.peligro { background: transparent; color: var(--huaico); border-color: var(--huaico); }
+  button.peligro { background: transparent; color: var(--error); border-color: var(--error); }
   button:disabled { opacity: .6; cursor: wait; }
-  button:focus-visible, input:focus-visible, select:focus-visible {
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
     outline: 3px solid var(--seguro); outline-offset: 2px;
   }
+  a.enlace { color: var(--tinta); font-weight: 600; }
 
-  #mapa-admin {
-    height: 320px; border-radius: 4px; border: 1px solid var(--borde); margin-bottom: .5rem;
+  #mapa-admin { height: 340px; border-radius: 4px; border: 1px solid var(--borde); margin-bottom: .75rem; }
+
+  .bloque {
+    border: 1px dashed var(--borde); border-radius: 4px; padding: .6rem;
+    font-size: .92rem; display: grid; gap: .5rem;
   }
+  .leyenda-vista {
+    display: flex; align-items: center; gap: .6rem; font-size: .95rem;
+    padding: .5rem .6rem; border: 1px solid var(--borde); border-radius: 4px;
+  }
+  .muestra-simbolo {
+    width: 30px; height: 30px; border-radius: 50%; border: 2px solid #FFFFFF;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,.35); font-size: 16px; flex: 0 0 30px;
+  }
+  .muestra-linea { width: 34px; height: 0; border-top: 4px solid; flex: 0 0 34px; }
 
   .mensaje { min-height: 1.2em; font-size: .95rem; margin: 0; }
   .mensaje.error { color: var(--error); }
   .mensaje.ok { color: var(--seguro); }
 
-  .lista { list-style: none; padding: 0; margin: 0; max-height: 520px; overflow: auto; }
+  .lista { list-style: none; padding: 0; margin: 0; max-height: 560px; overflow: auto; }
   .lista li {
     display: flex; justify-content: space-between; align-items: center; gap: .75rem;
     padding: .6rem 0; border-bottom: 1px solid var(--borde);
   }
+  .lista .acciones { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: flex-end; }
+  .lista .acciones button { padding: .35rem .6rem; font-size: .9rem; }
   .lista .meta { font-size: .85rem; color: var(--tinta-suave); }
+  .lista .icono { display: inline-block; margin-right: .3rem; }
   .vacio { color: var(--tinta-suave); font-style: italic; }
+  .filtros { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .5rem; }
+  .filtros button { padding: .3rem .6rem; font-size: .88rem; }
+  .filtros button.activo { background: var(--tinta); color: var(--papel); }
+  .botones-form { display: flex; gap: .5rem; flex-wrap: wrap; }
 </style>
 </head>
 <body>
 
 <div class="wrap">
 
-  <!-- ====== ACCESO ====== -->
-  <section id="vista-login" class="tarjeta oculto" style="max-width:420px;margin:3rem auto" aria-labelledby="t-login">
-    <h1 id="t-login">Administrar mapa</h1>
-    <p class="aviso">Ingresa con el correo y la contraseña de administrador.</p>
-    <form id="form-login">
-      <label>Correo
-        <input type="email" id="login-correo" autocomplete="username" required>
-      </label>
-      <label>Contraseña
-        <input type="password" id="login-clave" autocomplete="current-password" required>
-      </label>
-      <button type="submit" id="btn-login">Ingresar</button>
-      <p class="mensaje" id="msg-login" role="status"></p>
-    </form>
+  <!-- ====== ACCESO (solo si falla el ingreso automático) ====== -->
+  <section id="vista-login" class="tarjeta oculto" style="max-width:420px;margin:3rem auto">
+    <h1>Administrar mapa</h1>
+    <p class="aviso">No se pudo entrar automáticamente. Revisa que el acceso anónimo esté activado en Firebase.</p>
+    <p class="mensaje error" id="msg-login" role="status"></p>
   </section>
 
   <!-- ====== PANEL ====== -->
@@ -102,56 +118,155 @@
     <div class="cabecera">
       <div>
         <h1>Administrar Mapa de Riesgos Aplao</h1>
-        <p class="aviso" id="usuario-activo" style="margin:0"></p>
+        <p class="aviso" style="margin:0">Agrega, edita y da formato a los elementos del mapa público.</p>
       </div>
-      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-        <a href="index-leaflet.html" style="align-self:center">Ver mapa público</a>
-        <button type="button" class="secundario" id="btn-salir">Cerrar sesión</button>
-      </div>
+      <a class="enlace" href="index.html">Ver mapa público</a>
     </div>
 
     <div class="rejilla">
+      <!-- FORMULARIO -->
       <section class="tarjeta" aria-labelledby="t-nuevo">
-        <h2 id="t-nuevo">Agregar elemento</h2>
-        <p class="aviso">Haz clic en el mapa para tomar la posición, o escribe latitud y longitud.</p>
-        <div id="mapa-admin" role="region" aria-label="Mapa para elegir la posición"></div>
+        <h2 id="t-nuevo">Agregar o editar elemento</h2>
+        <p class="aviso">Haz clic en el mapa para ubicar el elemento. En rutas y quebradas, haz clic en cada punto del recorrido.</p>
+        <div id="mapa-admin" role="region" aria-label="Mapa para ubicar el elemento"></div>
 
-        <form id="form-nuevo">
-          <label>Tipo
-            <select id="f-tipo">
-              <option value="huaico">Huaico (zona)</option>
-              <option value="inundacion">Inundación (zona)</option>
-              <option value="incendio">Incendio (zona)</option>
-              <option value="sismo">Suelo blando / sismo (zona)</option>
-              <option value="seguro">Lugar seguro (punto)</option>
+        <form id="form-nuevo" autocomplete="off">
+          <label>Plantilla (opcional)
+            <select id="f-plantilla">
+              <option value="">Elegir una plantilla…</option>
+              <option value="punto_encuentro">Punto de encuentro</option>
+              <option value="puente">Puente o cruce</option>
+              <option value="posta">Posta de salud</option>
+              <option value="bomberos">Bomberos</option>
+              <option value="policia">Policía</option>
+              <option value="municipio">Municipalidad</option>
+              <option value="albergue">Albergue o acopio</option>
+              <option value="agua">Agua o grifo</option>
+              <option value="ruta">Ruta de evacuación</option>
+              <option value="quebrada">Quebrada</option>
+              <option value="peligro">Zona de peligro</option>
+              <option value="zona_segura">Zona segura</option>
             </select>
           </label>
-          <label>Nombre
-            <input type="text" id="f-nombre" maxlength="80" required>
-          </label>
+
           <div class="fila">
-            <label>Latitud
-              <input type="number" id="f-lat" step="0.00001" required>
+            <label>Tipo
+              <select id="f-tipo">
+                <option value="zona_segura">Zona segura</option>
+                <option value="peligro">Zona de peligro</option>
+                <option value="ruta">Ruta de evacuación</option>
+                <option value="quebrada">Quebrada</option>
+                <option value="otro">Otro elemento</option>
+              </select>
             </label>
-            <label>Longitud
-              <input type="number" id="f-lng" step="0.00001" required>
+            <label>Forma
+              <select id="f-forma">
+                <option value="punto">Punto</option>
+                <option value="zona">Zona (círculo)</option>
+                <option value="linea">Línea (recorrido)</option>
+              </select>
             </label>
           </div>
-          <label>Radio en metros (solo zonas, 20 a 1000)
+
+          <label id="grupo-subtipo" class="oculto">Clase de peligro
+            <select id="f-subtipo">
+              <option value="general">General</option>
+              <option value="huaico">Huaico</option>
+              <option value="inundacion">Inundación</option>
+              <option value="incendio">Incendio</option>
+              <option value="sismo">Suelo blando / sismo</option>
+            </select>
+          </label>
+
+          <label>Categoría (aparece en la leyenda)
+            <input type="text" id="f-categoria" maxlength="40" placeholder="Ej. Punto de encuentro" required>
+          </label>
+
+          <label>Nombre del elemento
+            <input type="text" id="f-nombre" maxlength="80" required>
+          </label>
+
+          <label>Descripción (opcional)
+            <textarea id="f-descripcion" maxlength="300" placeholder="Ej. Capacidad, horario, recomendaciones"></textarea>
+          </label>
+
+          <!-- Símbolo, representación y color -->
+          <div class="fila">
+            <label id="grupo-simbolo">Símbolo
+              <select id="f-simbolo">
+                <option value="">Sin símbolo</option>
+                <option value="🏫">🏫 Colegio o punto de encuentro</option>
+                <option value="🌉">🌉 Puente o cruce</option>
+                <option value="🏥">🏥 Posta de salud</option>
+                <option value="🚒">🚒 Bomberos</option>
+                <option value="👮">👮 Policía</option>
+                <option value="🏛️">🏛️ Municipalidad</option>
+                <option value="⛺">⛺ Albergue o acopio</option>
+                <option value="🚰">🚰 Agua o grifo</option>
+                <option value="⚠️">⚠️ Advertencia</option>
+                <option value="🪨">🪨 Caída de rocas</option>
+                <option value="💧">💧 Quebrada o agua</option>
+                <option value="🏃">🏃 Ruta de evacuación</option>
+                <option value="📍">📍 General</option>
+              </select>
+            </label>
+            <label>Representación
+              <select id="f-representacion"></select>
+            </label>
+          </div>
+
+          <label>Color
+            <input type="color" id="f-color" value="#2E7D4F">
+          </label>
+
+          <div class="leyenda-vista" id="vista-leyenda" aria-live="polite"></div>
+
+          <!-- Coordenadas (punto o zona) -->
+          <div id="grupo-coords" class="fila">
+            <label>Latitud
+              <input type="number" id="f-lat" step="0.00001">
+            </label>
+            <label>Longitud
+              <input type="number" id="f-lng" step="0.00001">
+            </label>
+          </div>
+
+          <!-- Radio (zona) -->
+          <label id="grupo-radio">Radio en metros (20 a 1000)
             <input type="number" id="f-radio" min="20" max="1000" value="120">
           </label>
-          <div>
+
+          <!-- Puntos (línea) -->
+          <div id="grupo-puntos" class="bloque oculto">
+            <span>Puntos del recorrido: <strong id="contador-puntos">0</strong> (mínimo 2)</span>
+            <div class="botones-form">
+              <button type="button" class="secundario" id="btn-deshacer">Quitar último punto</button>
+              <button type="button" class="secundario" id="btn-limpiar">Borrar todos</button>
+            </div>
+          </div>
+
+          <div class="botones-form">
             <button type="submit" id="btn-guardar">Guardar en el mapa</button>
+            <button type="button" class="secundario oculto" id="btn-cancelar">Cancelar edición</button>
           </div>
           <p class="mensaje" id="msg-nuevo" role="status"></p>
         </form>
       </section>
 
+      <!-- LISTA -->
       <section class="tarjeta" aria-labelledby="t-lista">
         <h2 id="t-lista">Elementos publicados</h2>
-        <p class="aviso">Los cambios se ven en el mapa público al recargarlo.</p>
+        <p class="aviso">Usa "Editar" para cambiar un elemento. Los cambios se ven en el mapa público al recargarlo.</p>
+        <div class="filtros" id="filtros" role="group" aria-label="Filtrar por tipo">
+          <button type="button" class="secundario activo" data-filtro="todos">Todos</button>
+          <button type="button" class="secundario" data-filtro="zona_segura">Seguras</button>
+          <button type="button" class="secundario" data-filtro="peligro">Peligro</button>
+          <button type="button" class="secundario" data-filtro="ruta">Rutas</button>
+          <button type="button" class="secundario" data-filtro="quebrada">Quebradas</button>
+          <button type="button" class="secundario" data-filtro="otro">Otros</button>
+        </div>
         <ul class="lista" id="lista"></ul>
-        <p class="vacio oculto" id="lista-vacia">Todavía no hay elementos cargados.</p>
+        <p class="vacio oculto" id="lista-vacia">Todavía no hay elementos en esta categoría.</p>
       </section>
     </div>
   </section>
@@ -161,10 +276,10 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import {
-    getAuth, signInWithEmailAndPassword, signInAnonymously, signOut, onAuthStateChanged
+    getAuth, signInAnonymously, onAuthStateChanged
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import {
-    getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp
+    getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   /* ====== FIREBASE ====== */
@@ -182,181 +297,498 @@
   const db = getFirestore(app);
   const COLECCION = "elementos_mapa";
 
-  const ETIQUETAS = {
-    huaico: "Huaico", inundacion: "Inundación", incendio: "Incendio",
-    sismo: "Suelo blando", seguro: "Lugar seguro"
+  /* ====== CONFIGURACIÓN DE TIPOS Y PLANTILLAS ====== */
+  const ETIQUETA_TIPO = {
+    zona_segura: "Zona segura",
+    peligro: "Zona de peligro",
+    ruta: "Ruta de evacuación",
+    quebrada: "Quebrada",
+    otro: "Otro elemento"
+  };
+
+  const FORMA_POR_DEFECTO = {
+    zona_segura: "zona", peligro: "zona", ruta: "linea", quebrada: "linea", otro: "punto"
+  };
+
+  const COLOR_PELIGRO = {
+    general: "#B3261E", huaico: "#B3261E", inundacion: "#1F5F8B", incendio: "#D9731A", sismo: "#6B4C9A"
+  };
+
+  const ETIQUETA_PELIGRO = {
+    general: "General", huaico: "Huaico", inundacion: "Inundación",
+    incendio: "Incendio", sismo: "Suelo blando / sismo"
+  };
+
+  const REPRESENTACIONES = {
+    punto: [["icono", "Icono con símbolo"], ["circulo", "Círculo de color"]],
+    zona:  [["relleno", "Área con relleno"]],
+    linea: [["solida", "Línea continua"], ["punteada", "Línea punteada"]]
+  };
+
+  const PLANTILLAS = {
+    punto_encuentro: { tipo: "zona_segura", forma: "punto", categoria: "Punto de encuentro", simbolo: "🏫", representacion: "icono", color: "#2E7D4F" },
+    puente:          { tipo: "otro", forma: "punto", categoria: "Puente o cruce", simbolo: "🌉", representacion: "icono", color: "#6B5D52" },
+    posta:           { tipo: "otro", forma: "punto", categoria: "Posta de salud", simbolo: "🏥", representacion: "icono", color: "#C2185B" },
+    bomberos:        { tipo: "otro", forma: "punto", categoria: "Bomberos", simbolo: "🚒", representacion: "icono", color: "#D9731A" },
+    policia:         { tipo: "otro", forma: "punto", categoria: "Policía", simbolo: "👮", representacion: "icono", color: "#1F5F8B" },
+    municipio:       { tipo: "otro", forma: "punto", categoria: "Municipalidad", simbolo: "🏛️", representacion: "icono", color: "#6B4C9A" },
+    albergue:        { tipo: "otro", forma: "punto", categoria: "Albergue o acopio", simbolo: "⛺", representacion: "icono", color: "#8D6E63" },
+    agua:            { tipo: "otro", forma: "punto", categoria: "Agua o grifo", simbolo: "🚰", representacion: "icono", color: "#0288D1" },
+    ruta:            { tipo: "ruta", forma: "linea", categoria: "Ruta de evacuación", simbolo: "🏃", representacion: "punteada", color: "#2A211B" },
+    quebrada:        { tipo: "quebrada", forma: "linea", categoria: "Quebrada", simbolo: "💧", representacion: "solida", color: "#1F5F8B" },
+    peligro:         { tipo: "peligro", forma: "zona", categoria: "Zona de peligro", subtipo: "huaico", simbolo: "⚠️", representacion: "relleno", color: "#B3261E" },
+    zona_segura:     { tipo: "zona_segura", forma: "zona", categoria: "Zona segura", simbolo: "", representacion: "relleno", color: "#2E7D4F" }
   };
 
   /* ====== REFERENCIAS ====== */
   const $ = id => document.getElementById(id);
-  const vistaLogin = $("vista-login");
-  const vistaAdmin = $("vista-admin");
 
-  /* ====== MAPA PARA ELEGIR POSICIÓN ====== */
-  const mapa = L.map("mapa-admin").setView([-16.0747, -72.4939], 15);
+  /* ====== MAPA PARA UBICAR ====== */
+  const mapa = L.map("mapa-admin", { maxZoom: 19 }).setView([-16.0747, -72.4939], 15);
   L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
     maxZoom: 19,
+    maxNativeZoom: 17,
     attribution: 'Imágenes &copy; Esri, Maxar, Earthstar Geographics y colaboradores de la comunidad GIS'
   }).addTo(mapa);
 
-  let marcadorElegido = null;
+  const capaVista = L.layerGroup().addTo(mapa);
+  let puntos = [];        // para líneas: [{lat, lng}, ...]
+  let editandoId = null;  // id del elemento que se está editando
+
   mapa.on("click", e => {
-    colocarPosicion(e.latlng.lat, e.latlng.lng);
+    const { lat, lng } = e.latlng;
+    if ($("f-forma").value === "linea") {
+      puntos.push({ lat, lng });
+    } else {
+      $("f-lat").value = lat.toFixed(5);
+      $("f-lng").value = lng.toFixed(5);
+    }
+    actualizarContador();
+    refrescarVista();
   });
 
-  function colocarPosicion(lat, lng) {
-    $("f-lat").value = lat.toFixed(5);
-    $("f-lng").value = lng.toFixed(5);
-    if (marcadorElegido) marcadorElegido.remove();
-    marcadorElegido = L.circleMarker([lat, lng], {
-      radius: 6, color: "#2A211B", weight: 2, fillColor: "#FFFFFF", fillOpacity: 1
-    }).addTo(mapa);
+  /* ====== ESTILO DEL ELEMENTO ====== */
+  function simboloActual() { return $("f-simbolo").value; }
+  function colorActual() { return $("f-color").value; }
+
+  function poblarRepresentacion(forma, valorDeseado) {
+    const select = $("f-representacion");
+    const opciones = REPRESENTACIONES[forma] || [];
+    select.textContent = "";
+    opciones.forEach(([valor, texto]) => {
+      const op = document.createElement("option");
+      op.value = valor;
+      op.textContent = texto;
+      select.appendChild(op);
+    });
+    const existe = opciones.some(([v]) => v === valorDeseado);
+    select.value = existe ? valorDeseado : (opciones[0] ? opciones[0][0] : "");
   }
 
-  /* ====== ESTADO DE SESIÓN ====== */
-  onAuthStateChanged(auth, user => {
-    if (user) {
-      vistaLogin.classList.add("oculto");
-      vistaAdmin.classList.remove("oculto");
-      $("usuario-activo").textContent = "Sesión iniciada como " + user.email;
-      setTimeout(() => mapa.invalidateSize(), 100);
-      escucharElementos();
+  function mostrar(id, visible) { $(id).classList.toggle("oculto", !visible); }
+
+  function actualizarFormulario() {
+    const tipo = $("f-tipo").value;
+    const forma = $("f-forma").value;
+
+    mostrar("grupo-subtipo", tipo === "peligro");
+    mostrar("grupo-simbolo", forma === "punto");
+    mostrar("grupo-coords", forma !== "linea");
+    mostrar("grupo-radio", forma === "zona");
+    mostrar("grupo-puntos", forma === "linea");
+
+    const repActual = $("f-representacion").value;
+    poblarRepresentacion(forma, repActual);
+
+    actualizarVistaLeyenda();
+    refrescarVista();
+  }
+
+  function actualizarVistaLeyenda() {
+    const cont = $("vista-leyenda");
+    cont.textContent = "";
+    const forma = $("f-forma").value;
+    const color = colorActual();
+    const simbolo = simboloActual();
+    const rep = $("f-representacion").value;
+
+    const etiqueta = $("f-categoria").value.trim() || "Sin categoría";
+
+    if (forma === "linea") {
+      const linea = document.createElement("span");
+      linea.className = "muestra-linea";
+      linea.style.borderTopColor = color;
+      linea.style.borderTopStyle = rep === "punteada" ? "dashed" : "solid";
+      cont.appendChild(linea);
+    } else if (forma === "zona") {
+      const zona = document.createElement("span");
+      zona.className = "muestra-simbolo";
+      zona.style.background = color;
+      zona.style.opacity = ".55";
+      cont.appendChild(zona);
+    } else if (rep === "icono" && simbolo) {
+      const s = document.createElement("span");
+      s.className = "muestra-simbolo";
+      s.style.background = color;
+      s.textContent = simbolo;
+      cont.appendChild(s);
     } else {
-      vistaAdmin.classList.add("oculto");
-      signInAnonymously(auth).catch(() => {
-        $("msg-login").className = "mensaje error";
-        $("msg-login").textContent = "No se pudo entrar. Revisa que el acceso anónimo esté activado en Firebase.";
-        vistaLogin.classList.remove("oculto");
-      });
-      if (desuscribir) { desuscribir(); desuscribir = null; }
+      const s = document.createElement("span");
+      s.className = "muestra-simbolo";
+      s.style.background = color;
+      cont.appendChild(s);
     }
+
+    const texto = document.createElement("span");
+    texto.textContent = "Así aparecerá en la leyenda: " + etiqueta;
+    cont.appendChild(texto);
+  }
+
+  function actualizarContador() { $("contador-puntos").textContent = puntos.length; }
+
+  function coordenadasValidas(lat, lng) {
+    return Number.isFinite(lat) && Number.isFinite(lng) &&
+           lat >= -18 && lat <= -14 && lng >= -74 && lng <= -71;
+  }
+
+  /* Dibuja en el mapa lo que se está preparando */
+  function refrescarVista() {
+    capaVista.clearLayers();
+    const forma = $("f-forma").value;
+    const color = colorActual();
+    const rep = $("f-representacion").value;
+
+    if (forma === "linea") {
+      if (puntos.length) {
+        L.polyline(puntos.map(p => [p.lat, p.lng]), {
+          color, weight: 4, dashArray: rep === "punteada" ? "10 7" : null
+        }).addTo(capaVista);
+        puntos.forEach(p => L.circleMarker([p.lat, p.lng], {
+          radius: 4, color: "#FFFFFF", weight: 1.5, fillColor: color, fillOpacity: 1
+        }).addTo(capaVista));
+      }
+      actualizarVistaLeyenda();
+      return;
+    }
+
+    const lat = Number($("f-lat").value);
+    const lng = Number($("f-lng").value);
+    if (coordenadasValidas(lat, lng)) {
+      if (forma === "zona") {
+        const radio = Number($("f-radio").value);
+        if (radio > 0) {
+          L.circle([lat, lng], { radius: radio, color, weight: 2, fillColor: color, fillOpacity: .3, dashArray: "6 5" })
+            .addTo(capaVista);
+        }
+      } else {
+        dibujarPunto(lat, lng, color, rep, simboloActual()).addTo(capaVista);
+      }
+    }
+    actualizarVistaLeyenda();
+  }
+
+  /* Un punto puede ser un icono con símbolo o un círculo de color */
+  function dibujarPunto(lat, lng, color, rep, simbolo) {
+    if (rep === "icono" && simbolo) {
+      const icono = L.divIcon({
+        className: "",
+        html: '<div style="width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:' + color +
+              ';display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 1px 4px rgba(0,0,0,.4)">' +
+              simbolo + '</div>',
+        iconSize: [34, 34],
+        iconAnchor: [17, 17]
+      });
+      return L.marker([lat, lng], { icon: icono });
+    }
+    return L.circleMarker([lat, lng], {
+      radius: 9, color: "#FFFFFF", weight: 2.5, fillColor: color, fillOpacity: 1
+    });
+  }
+
+  /* ====== CARGAR VALORES EN EL FORMULARIO ====== */
+  function cargarEnFormulario(v) {
+    $("f-tipo").value = v.tipo || "zona_segura";
+    $("f-subtipo").value = v.subtipo || "general";
+    $("f-forma").value = v.forma || FORMA_POR_DEFECTO[$("f-tipo").value] || "zona";
+    $("f-categoria").value = v.categoria || "";
+    $("f-nombre").value = v.nombre || "";
+    $("f-descripcion").value = v.descripcion || "";
+    $("f-simbolo").value = v.simbolo || "";
+    $("f-color").value = v.color || "#2E7D4F";
+    $("f-lat").value = v.lat ?? "";
+    $("f-lng").value = v.lng ?? "";
+    $("f-radio").value = v.r || 120;
+    puntos = Array.isArray(v.pts) ? v.pts.map(p => ({ lat: p.lat, lng: p.lng })) : [];
+    actualizarFormulario();
+    poblarRepresentacion($("f-forma").value, v.representacion);
+    actualizarContador();
+    refrescarVista();
+  }
+
+  function valoresPorDefecto() {
+    return { tipo: "zona_segura", forma: "zona", categoria: "Zona segura", representacion: "relleno", color: "#2E7D4F" };
+  }
+
+  function reiniciarFormulario() {
+    editandoId = null;
+    cargarEnFormulario(valoresPorDefecto());
+    $("f-plantilla").value = "";
+    $("btn-guardar").textContent = "Guardar en el mapa";
+    mostrar("btn-cancelar", false);
+  }
+
+  /* ====== EVENTOS DEL FORMULARIO ====== */
+  $("f-plantilla").addEventListener("change", () => {
+    const p = PLANTILLAS[$("f-plantilla").value];
+    if (!p) return;
+    const nombre = $("f-nombre").value;
+    const descripcion = $("f-descripcion").value;
+    cargarEnFormulario({ ...p, nombre, descripcion, lat: $("f-lat").value || null, lng: $("f-lng").value || null, r: Number($("f-radio").value) });
   });
 
-  /* ====== LOGIN / LOGOUT ====== */
-  $("form-login").addEventListener("submit", async e => {
+  $("f-tipo").addEventListener("change", () => {
+    const tipo = $("f-tipo").value;
+    $("f-forma").value = FORMA_POR_DEFECTO[tipo];
+    $("f-color").value = tipo === "peligro" ? COLOR_PELIGRO[$("f-subtipo").value] : colorDeTipo(tipo);
+    actualizarFormulario();
+  });
+
+  $("f-subtipo").addEventListener("change", () => {
+    $("f-color").value = COLOR_PELIGRO[$("f-subtipo").value] || "#B3261E";
+    refrescarVista();
+  });
+
+  $("f-forma").addEventListener("change", () => {
+    poblarRepresentacion($("f-forma").value, "");
+    actualizarFormulario();
+  });
+
+  ["f-simbolo", "f-representacion", "f-color", "f-radio", "f-lat", "f-lng", "f-categoria"].forEach(id => {
+    $(id).addEventListener("input", refrescarVista);
+    $(id).addEventListener("change", refrescarVista);
+  });
+
+  function colorDeTipo(tipo) {
+    return { zona_segura: "#2E7D4F", ruta: "#2A211B", quebrada: "#1F5F8B", otro: "#6B4C9A", peligro: "#B3261E" }[tipo] || "#2E7D4F";
+  }
+
+  $("btn-deshacer").addEventListener("click", () => { puntos.pop(); actualizarContador(); refrescarVista(); });
+  $("btn-limpiar").addEventListener("click", () => { puntos = []; actualizarContador(); refrescarVista(); });
+  $("btn-cancelar").addEventListener("click", reiniciarFormulario);
+
+  /* ====== GUARDAR (nuevo o edición) ====== */
+  $("form-nuevo").addEventListener("submit", async e => {
     e.preventDefault();
-    const msg = $("msg-login");
-    const btn = $("btn-login");
+    const msg = $("msg-nuevo");
+    const btn = $("btn-guardar");
+    const error = texto => { msg.className = "mensaje error"; msg.textContent = texto; };
     msg.className = "mensaje";
-    msg.textContent = "Ingresando…";
+
+    const tipo = $("f-tipo").value;
+    const forma = $("f-forma").value;
+    const categoria = $("f-categoria").value.trim();
+    const nombre = $("f-nombre").value.trim();
+    const descripcion = $("f-descripcion").value.trim();
+
+    if (!categoria) return error("Escribe la categoría (aparece en la leyenda).");
+    if (!nombre) return error("Escribe el nombre del elemento.");
+
+    const elemento = {
+      tipo,
+      forma,
+      categoria,
+      nombre,
+      descripcion: descripcion || null,
+      color: colorActual(),
+      simbolo: forma === "punto" && simboloActual() ? simboloActual() : null,
+      representacion: $("f-representacion").value || null,
+      subtipo: tipo === "peligro" ? $("f-subtipo").value : null
+    };
+
+    if (forma === "linea") {
+      if (puntos.length < 2) return error("Una línea necesita al menos 2 puntos. Haz clic en el mapa para agregarlos.");
+      elemento.pts = puntos.map(p => ({ lat: p.lat, lng: p.lng }));
+      elemento.lat = null;
+      elemento.lng = null;
+      elemento.r = null;
+    } else {
+      const lat = Number($("f-lat").value);
+      const lng = Number($("f-lng").value);
+      if (!coordenadasValidas(lat, lng)) return error("La posición debe estar en Perú. Haz clic en el mapa o revisa latitud y longitud.");
+      elemento.lat = lat;
+      elemento.lng = lng;
+      elemento.pts = null;
+      elemento.r = null;
+      if (forma === "zona") {
+        const radio = Number($("f-radio").value);
+        if (!(radio >= 20 && radio <= 1000)) return error("El radio debe estar entre 20 y 1000 metros.");
+        elemento.r = radio;
+      }
+    }
+
     btn.disabled = true;
+    msg.textContent = editandoId ? "Guardando cambios…" : "Guardando…";
     try {
-      await signInWithEmailAndPassword(auth, $("login-correo").value.trim(), $("login-clave").value);
-      $("login-clave").value = "";
-      msg.textContent = "";
+      if (editandoId) {
+        await updateDoc(doc(db, COLECCION, editandoId), { ...elemento, actualizado: serverTimestamp() });
+        msg.className = "mensaje ok";
+        msg.textContent = "Cambios guardados.";
+      } else {
+        await addDoc(collection(db, COLECCION), { ...elemento, creado: serverTimestamp() });
+        msg.className = "mensaje ok";
+        msg.textContent = "Elemento guardado.";
+      }
+      reiniciarFormulario();
     } catch (err) {
-      msg.className = "mensaje error";
-      msg.textContent = "Correo o contraseña incorrectos.";
+      error("No se pudo guardar. Revisa la conexión o las reglas de Firestore.");
     } finally {
       btn.disabled = false;
     }
   });
 
-  $("btn-salir").addEventListener("click", () => signOut(auth));
-
   /* ====== LISTA EN TIEMPO REAL ====== */
+  let filtroActual = "todos";
+  let elementosActuales = [];
   let desuscribir = null;
+
+  document.querySelectorAll("#filtros button").forEach(b => {
+    b.addEventListener("click", () => {
+      filtroActual = b.dataset.filtro;
+      document.querySelectorAll("#filtros button").forEach(x => x.classList.toggle("activo", x === b));
+      renderLista();
+    });
+  });
 
   function escucharElementos() {
     if (desuscribir) desuscribir();
     const consulta = query(collection(db, COLECCION), orderBy("creado", "desc"));
     desuscribir = onSnapshot(consulta, snap => {
-      renderLista(snap.docs.map(d => ({ id: d.id, ...d.data() })));
-    }, err => {
-      $("lista").textContent = "";
-      $("lista-vacia").classList.add("oculto");
+      elementosActuales = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderLista();
+    }, () => {
+      const ul = $("lista");
+      ul.textContent = "";
       const li = document.createElement("li");
-      li.textContent = "No se pudieron leer los datos. Revisa las reglas de Firestore.";
       li.className = "mensaje error";
-      $("lista").appendChild(li);
-    });
-  }
-
-  function renderLista(elementos) {
-    const ul = $("lista");
-    ul.textContent = "";
-    $("lista-vacia").classList.toggle("oculto", elementos.length > 0);
-
-    elementos.forEach(el => {
-      const li = document.createElement("li");
-      const info = document.createElement("div");
-      const titulo = document.createElement("strong");
-      titulo.textContent = el.nombre;
-      const meta = document.createElement("div");
-      meta.className = "meta";
-      const radio = el.r ? " · radio " + el.r + " m" : "";
-      meta.textContent = (ETIQUETAS[el.tipo] || el.tipo) + radio + " · " +
-                         Number(el.lat).toFixed(5) + ", " + Number(el.lng).toFixed(5);
-      info.appendChild(titulo);
-      info.appendChild(meta);
-
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "peligro";
-      btn.textContent = "Eliminar";
-      btn.addEventListener("click", async () => {
-        if (!confirm("¿Eliminar \"" + el.nombre + "\" del mapa?")) return;
-        btn.disabled = true;
-        try {
-          await deleteDoc(doc(db, COLECCION, el.id));
-        } catch (err) {
-          btn.disabled = false;
-          alert("No se pudo eliminar. Revisa tu sesión o las reglas de Firestore.");
-        }
-      });
-
-      li.appendChild(info);
-      li.appendChild(btn);
+      li.textContent = "No se pudieron leer los datos. Revisa las reglas de Firestore.";
       ul.appendChild(li);
     });
   }
 
-  /* ====== GUARDAR NUEVO ELEMENTO ====== */
-  $("form-nuevo").addEventListener("submit", async e => {
-    e.preventDefault();
-    const msg = $("msg-nuevo");
-    const btn = $("btn-guardar");
+  function etiquetaDe(el) {
+    if (el.tipo === "peligro") return "Peligro · " + (ETIQUETA_PELIGRO[el.subtipo] || "General");
+    return el.categoria || ETIQUETA_TIPO[el.tipo] || el.tipo;
+  }
 
-    const tipo = $("f-tipo").value;
-    const nombre = $("f-nombre").value.trim();
-    const lat = Number($("f-lat").value);
-    const lng = Number($("f-lng").value);
-    const radio = Number($("f-radio").value);
+  function detalleDe(el) {
+    if (Array.isArray(el.pts)) return el.pts.length + " puntos";
+    let texto = Number(el.lat).toFixed(5) + ", " + Number(el.lng).toFixed(5);
+    if (el.r) texto += " · radio " + el.r + " m";
+    return texto;
+  }
 
-    msg.className = "mensaje";
-    if (!nombre) { msg.className = "mensaje error"; msg.textContent = "Escribe un nombre."; return; }
-    if (!(lat >= -18 && lat <= -14 && lng >= -74 && lng <= -71)) {
-      msg.className = "mensaje error";
-      msg.textContent = "La posición no parece estar en Perú. Revisa latitud y longitud.";
-      return;
-    }
+  function editar(el) {
+    editandoId = el.id;
+    cargarEnFormulario({
+      tipo: el.tipo,
+      subtipo: el.subtipo,
+      forma: el.forma || FORMA_POR_DEFECTO[el.tipo],
+      categoria: el.categoria,
+      nombre: el.nombre,
+      descripcion: el.descripcion,
+      simbolo: el.simbolo,
+      representacion: el.representacion,
+      color: el.color,
+      lat: el.lat,
+      lng: el.lng,
+      r: el.r,
+      pts: el.pts
+    });
+    $("btn-guardar").textContent = "Guardar cambios";
+    mostrar("btn-cancelar", true);
+    $("msg-nuevo").textContent = "Editando: " + el.nombre;
+    $("msg-nuevo").className = "mensaje";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
-    const datos = { tipo, nombre, lat, lng, r: null, creado: serverTimestamp() };
-    if (tipo !== "seguro") {
-      if (!(radio >= 20 && radio <= 1000)) {
-        msg.className = "mensaje error";
-        msg.textContent = "El radio debe estar entre 20 y 1000 metros.";
-        return;
+  function renderLista() {
+    const ul = $("lista");
+    ul.textContent = "";
+    const visibles = elementosActuales.filter(el => filtroActual === "todos" || el.tipo === filtroActual);
+    $("lista-vacia").classList.toggle("oculto", visibles.length > 0);
+
+    visibles.forEach(el => {
+      const li = document.createElement("li");
+      const info = document.createElement("div");
+
+      const titulo = document.createElement("strong");
+      if (el.simbolo) {
+        const ic = document.createElement("span");
+        ic.className = "icono";
+        ic.textContent = el.simbolo;
+        titulo.appendChild(ic);
       }
-      datos.r = radio;
-    }
+      titulo.appendChild(document.createTextNode(el.nombre));
 
-    btn.disabled = true;
-    msg.textContent = "Guardando…";
-    try {
-      await addDoc(collection(db, COLECCION), datos);
-      msg.className = "mensaje ok";
-      msg.textContent = "Elemento guardado.";
-      $("form-nuevo").reset();
-      $("f-radio").value = 120;
-      if (marcadorElegido) { marcadorElegido.remove(); marcadorElegido = null; }
-    } catch (err) {
-      msg.className = "mensaje error";
-      msg.textContent = "No se pudo guardar. Revisa tu sesión o las reglas de Firestore.";
-    } finally {
-      btn.disabled = false;
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = etiquetaDe(el) + " · " + detalleDe(el);
+
+      info.appendChild(titulo);
+      info.appendChild(meta);
+
+      const acciones = document.createElement("div");
+      acciones.className = "acciones";
+
+      const btnEditar = document.createElement("button");
+      btnEditar.type = "button";
+      btnEditar.className = "secundario";
+      btnEditar.textContent = "Editar";
+      btnEditar.addEventListener("click", () => editar(el));
+
+      const btnEliminar = document.createElement("button");
+      btnEliminar.type = "button";
+      btnEliminar.className = "peligro";
+      btnEliminar.textContent = "Eliminar";
+      btnEliminar.addEventListener("click", async () => {
+        if (!confirm("¿Eliminar \"" + el.nombre + "\" del mapa?")) return;
+        btnEliminar.disabled = true;
+        try {
+          await deleteDoc(doc(db, COLECCION, el.id));
+          if (editandoId === el.id) reiniciarFormulario();
+        } catch (err) {
+          btnEliminar.disabled = false;
+          alert("No se pudo eliminar. Revisa la conexión o las reglas de Firestore.");
+        }
+      });
+
+      acciones.appendChild(btnEditar);
+      acciones.appendChild(btnEliminar);
+      li.appendChild(info);
+      li.appendChild(acciones);
+      ul.appendChild(li);
+    });
+  }
+
+  /* ====== SESIÓN (ingreso automático sin contraseña) ====== */
+  onAuthStateChanged(auth, user => {
+    if (user) {
+      $("vista-login").classList.add("oculto");
+      $("vista-admin").classList.remove("oculto");
+      setTimeout(() => mapa.invalidateSize(), 100);
+      escucharElementos();
+    } else {
+      $("vista-admin").classList.add("oculto");
+      signInAnonymously(auth).catch(() => {
+        $("msg-login").textContent = "No se pudo entrar. Revisa que el acceso anónimo esté activado en Firebase.";
+        $("vista-login").classList.remove("oculto");
+      });
+      if (desuscribir) { desuscribir(); desuscribir = null; }
     }
   });
+
+  /* Estado inicial */
+  cargarEnFormulario(valoresPorDefecto());
 </script>
 </body>
 </html>
