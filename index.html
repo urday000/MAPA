@@ -103,6 +103,54 @@
     padding: 0;
   }
   .escenario.panel-cerrado .alternar { right: 0; }
+
+  /* Buscador arriba a la izquierda */
+  .buscador {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: min(320px, calc(100% - 24px));
+    z-index: 510;
+  }
+  .buscador input {
+    width: 100%;
+    font: inherit;
+    padding: .6rem .8rem;
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    background: var(--papel);
+    color: var(--tinta);
+    box-shadow: 0 2px 10px rgba(0,0,0,.15);
+  }
+  .buscador input:focus-visible { outline: 3px solid var(--seguro); outline-offset: 2px; }
+  .resultados-busqueda {
+    list-style: none;
+    margin: .35rem 0 0;
+    padding: 0;
+    background: var(--papel);
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    max-height: 260px;
+    overflow: auto;
+    box-shadow: 0 2px 10px rgba(0,0,0,.15);
+  }
+  .resultados-busqueda li { border-bottom: 1px solid var(--borde); }
+  .resultados-busqueda li:last-child { border-bottom: none; }
+  .resultados-busqueda button {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    color: var(--tinta);
+    border: none;
+    border-radius: 0;
+    padding: .5rem .8rem;
+    font: inherit;
+    cursor: pointer;
+  }
+  .resultados-busqueda button:focus-visible { outline: 3px solid var(--seguro); outline-offset: -3px; }
+  .resultados-busqueda small { color: var(--tinta-suave); }
+  .resultados-busqueda .sin-resultados { padding: .5rem .8rem; color: var(--tinta-suave); }
+
   @media (max-width: 600px) {
     .escenario { height: 78vh; }
     .alternar { right: min(300px, 86%); }
@@ -158,6 +206,11 @@
 
 <main class="escenario" id="escenario">
   <div id="mapa" role="region" aria-label="Mapa de Aplao con zonas de riesgo, lugares seguros y rutas de escape"></div>
+
+  <div class="buscador" id="buscador-caja">
+    <input type="search" id="buscador" placeholder="Buscar departamento, provincia o anexo" autocomplete="off" aria-label="Buscar departamento, provincia o anexo" aria-controls="resultados-busqueda">
+    <ul class="resultados-busqueda oculto" id="resultados-busqueda"></ul>
+  </div>
 
   <button class="alternar" id="btn-panel" type="button" aria-expanded="true" aria-controls="panel" aria-label="Ocultar panel de capas y leyenda">▶</button>
 
@@ -307,9 +360,11 @@
 
   /* ====== MAPA ====== */
   function iniciarMapa() {
-    mapa = L.map("mapa", { zoomControl: true }).setView(CENTRO, 15);
+    mapa = L.map("mapa", { zoomControl: false, maxZoom: 19 }).setView(CENTRO, 15);
+    L.control.zoom({ position: "bottomleft" }).addTo(mapa);
     const satelite = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
       maxZoom: 19,
+      maxNativeZoom: 17,
       attribution: 'Imágenes &copy; Esri, Maxar, Earthstar Geographics y colaboradores de la comunidad GIS'
     });
     const calles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -317,7 +372,7 @@
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> colaboradores'
     });
     satelite.addTo(mapa);
-    L.control.layers({ "Satélite": satelite, "Calles": calles }, null, { position: "topleft" }).addTo(mapa);
+    L.control.layers({ "Satélite": satelite, "Calles": calles }, null, { position: "bottomleft" }).addTo(mapa);
 
     mapa.on("click", e => {
       if (!document.getElementById("form-admin").classList.contains("oculto")) {
@@ -489,6 +544,99 @@
     });
   }
 
+  /* ====== BUSCADOR ====== */
+  // Departamento, provincia y distrito (coordenadas aproximadas)
+  const LUGARES = [
+    { tipo: "departamento", nombre: "Arequipa", lat: -15.9, lng: -72.6, zoom: 8 },
+    { tipo: "provincia", nombre: "Castilla", lat: -16.0, lng: -72.6, zoom: 10 },
+    { tipo: "distrito", nombre: "Aplao", lat: -16.0747, lng: -72.4939, zoom: 15 }
+  ];
+
+  // Anexos: agregar uno por elemento con su nombre y coordenadas reales, por ejemplo:
+  // { tipo: "anexo", nombre: "Nombre del anexo", lat: -16.0000, lng: -72.5000, zoom: 15 }
+  const ANEXOS = [];
+
+  const ETIQUETAS_BUSQUEDA = Object.assign({
+    departamento: "Departamento", provincia: "Provincia", distrito: "Distrito", anexo: "Anexo"
+  }, ETIQUETAS);
+
+  function normalizar(texto) {
+    return String(texto).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  }
+
+  function todosLosLugares() {
+    const elementos = datos.map(d => {
+      const pos = d.pts ? d.pts[0] : [d.lat, d.lng];
+      return { tipo: d.tipo, nombre: d.nombre, lat: pos[0], lng: pos[1], zoom: 16, popup: d };
+    });
+    return [...LUGARES, ...ANEXOS, ...elementos];
+  }
+
+  function irA(lugar) {
+    mapa.flyTo([lugar.lat, lugar.lng], lugar.zoom || 15);
+    if (lugar.popup) {
+      L.popup()
+        .setLatLng([lugar.lat, lugar.lng])
+        .setContent(crearContenidoPopup(lugar.popup))
+        .openOn(mapa);
+    }
+  }
+
+  function configurarBuscador() {
+    const input = document.getElementById("buscador");
+    const lista = document.getElementById("resultados-busqueda");
+    let actuales = [];
+
+    function mostrar() {
+      const q = normalizar(input.value);
+      lista.textContent = "";
+      if (!q) { lista.classList.add("oculto"); actuales = []; return; }
+
+      actuales = todosLosLugares()
+        .filter(l => normalizar(l.nombre).includes(q))
+        .slice(0, 8);
+
+      if (!actuales.length) {
+        const li = document.createElement("li");
+        li.className = "sin-resultados";
+        li.textContent = "No se encontró ningún lugar con ese nombre.";
+        lista.appendChild(li);
+      } else {
+        actuales.forEach(l => {
+          const li = document.createElement("li");
+          const b = document.createElement("button");
+          b.type = "button";
+          const nombre = document.createElement("span");
+          nombre.textContent = l.nombre;
+          const tipo = document.createElement("small");
+          tipo.textContent = " · " + (ETIQUETAS_BUSQUEDA[l.tipo] || l.tipo);
+          b.appendChild(nombre);
+          b.appendChild(tipo);
+          b.addEventListener("click", () => seleccionar(l));
+          li.appendChild(b);
+          lista.appendChild(li);
+        });
+      }
+      lista.classList.remove("oculto");
+    }
+
+    function seleccionar(l) {
+      irA(l);
+      input.value = l.nombre;
+      lista.classList.add("oculto");
+    }
+
+    input.addEventListener("input", mostrar);
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter" && actuales.length) { e.preventDefault(); seleccionar(actuales[0]); }
+      if (e.key === "Escape") lista.classList.add("oculto");
+    });
+    document.addEventListener("click", e => {
+      if (!e.target.closest("#buscador-caja")) lista.classList.add("oculto");
+    });
+  }
+
+  configurarBuscador();
   iniciarMapa();
 })();
 </script>
