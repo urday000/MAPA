@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mapa de Riesgos Aplao</title>
+<meta name="description" content="Mapa de riesgos, zonas seguras y rutas de escape de Aplao.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root {
+    --papel: #F4EEE2;
+    --tinta: #2A211B;
+    --tinta-suave: #6B5D52;
+    --borde: #D9CBB4;
+    --huaico: #B3261E;
+    --inundacion: #1F5F8B;
+    --incendio: #D9731A;
+    --sismo: #6B4C9A;
+    --seguro: #2E7D4F;
+    --ruta: #2A211B;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--papel);
+    color: var(--tinta);
+    font-family: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.5;
+  }
+  h1, h2, h3 {
+    font-family: "Fraunces", Georgia, "Times New Roman", serif;
+    line-height: 1.15;
+    margin: 0 0 .5rem;
+  }
+  h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 800; }
+  h2 { font-size: 1.2rem; font-weight: 600; }
+  p { margin: 0 0 .75rem; }
+  .aviso { color: var(--tinta-suave); font-size: .92rem; }
+
+  .cabecera { padding: 1.25rem 1.25rem .75rem; max-width: 1200px; margin: 0 auto; }
+  .cabecera p { color: var(--tinta-suave); }
+
+  .escenario {
+    position: relative;
+    height: 72vh;
+    min-height: 460px;
+    max-width: 1200px;
+    margin: 0 auto;
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  #mapa { position: absolute; inset: 0; z-index: 0; }
+
+  /* Panel desplegable a la derecha */
+  .panel {
+    position: absolute;
+    top: 12px;
+    right: 0;
+    bottom: 12px;
+    width: min(300px, 86%);
+    background: var(--papel);
+    border: 1px solid var(--borde);
+    border-right: none;
+    border-radius: 8px 0 0 8px;
+    box-shadow: -4px 0 14px rgba(0,0,0,.12);
+    overflow-y: auto;
+    padding: 1rem 1rem 1.25rem;
+    transition: transform .3s ease;
+    z-index: 500;
+  }
+  .panel.oculto { transform: translateX(calc(100% + 2px)); }
+  .panel-seccion + .panel-seccion { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--borde); }
+  .panel label { display: flex; align-items: center; gap: .6rem; padding: .35rem 0; cursor: pointer; }
+  .panel input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--tinta); }
+  .panel ul { list-style: none; padding: 0; margin: 0; }
+  .panel li { display: flex; align-items: center; gap: .6rem; padding: .3rem 0; }
+  .muestra { width: 16px; height: 16px; border-radius: 50%; flex: 0 0 16px; }
+  .muestra.zona { border-radius: 4px; opacity: .55; }
+  .muestra.linea { height: 0; width: 22px; flex-basis: 22px; border-top: 3px dashed var(--ruta); border-radius: 0; }
+
+  /* Flecha para ocultar/mostrar el panel */
+  .alternar {
+    position: absolute;
+    top: 50%;
+    right: 300px;
+    transform: translateY(-50%);
+    width: 28px; height: 64px;
+    background: var(--papel);
+    color: var(--tinta);
+    border: 1px solid var(--borde);
+    border-right: none;
+    border-radius: 8px 0 0 8px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 501;
+    box-shadow: -2px 0 8px rgba(0,0,0,.1);
+    transition: right .3s ease;
+    padding: 0;
+  }
+  .escenario.panel-cerrado .alternar { right: 0; }
+  @media (max-width: 600px) {
+    .escenario { height: 78vh; }
+    .alternar { right: min(300px, 86%); }
+    .escenario.panel-cerrado .alternar { right: 0; }
+  }
+
+  .contactos {
+    max-width: 1200px; margin: 1.25rem auto; padding: 1rem 1.25rem;
+    border-left: 4px solid var(--huaico); background: var(--papel);
+  }
+  .contactos ul { padding-left: 1.1rem; margin: .4rem 0 0; }
+
+  footer.pie {
+    max-width: 1200px; margin: 0 auto;
+    border-top: 1px solid var(--borde);
+    padding: 1.25rem 1.25rem 2rem;
+    color: var(--tinta-suave);
+    font-size: .95rem;
+  }
+  details.admin summary { cursor: pointer; color: var(--tinta); font-weight: 600; padding: .5rem 0; }
+  .admin-cuerpo { padding: .75rem 0 0; display: grid; gap: .75rem; max-width: 560px; }
+  .admin-cuerpo label { display: grid; gap: .25rem; font-size: .92rem; }
+  .admin-cuerpo input, .admin-cuerpo select {
+    font: inherit; padding: .5rem; border: 1px solid var(--borde);
+    border-radius: 4px; background: var(--papel); color: var(--tinta);
+  }
+  .fila { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  button {
+    font: inherit; padding: .55rem .9rem; border-radius: 4px; cursor: pointer;
+    border: 1px solid var(--tinta); background: var(--tinta); color: var(--papel);
+  }
+  button.secundario { background: transparent; color: var(--tinta); }
+  button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, .alternar:focus-visible {
+    outline: 3px solid var(--seguro); outline-offset: 2px;
+  }
+  .lista-admin { list-style: none; padding: 0; margin: .5rem 0 0; max-height: 220px; overflow: auto; }
+  .lista-admin li {
+    display: flex; justify-content: space-between; align-items: center; gap: .5rem;
+    padding: .4rem 0; border-bottom: 1px solid var(--borde); font-size: .92rem;
+  }
+  .mensaje { min-height: 1.2em; font-size: .92rem; margin: 0; }
+  .oculto { display: none !important; }
+  .popup-titulo { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 1rem; }
+  .popup-tipo { color: var(--tinta-suave); font-size: .9rem; }
+</style>
+</head>
+<body>
+
+<header class="cabecera">
+  <h1>Mapa de Riesgos Aplao</h1>
+  <p>Consulta las zonas de riesgo, los lugares seguros y las rutas de escape. Usa la flecha de la derecha para abrir las capas y la leyenda.</p>
+</header>
+
+<main class="escenario" id="escenario">
+  <div id="mapa" role="region" aria-label="Mapa de Aplao con zonas de riesgo, lugares seguros y rutas de escape"></div>
+
+  <button class="alternar" id="btn-panel" type="button" aria-expanded="true" aria-controls="panel" aria-label="Ocultar panel de capas y leyenda">▶</button>
+
+  <aside class="panel" id="panel" aria-label="Capas y leyenda">
+    <section class="panel-seccion" aria-labelledby="t-capas">
+      <h2 id="t-capas">Capas</h2>
+      <label><input type="checkbox" data-toggle="huaico" checked> Huaicos</label>
+      <label><input type="checkbox" data-toggle="inundacion" checked> Inundaciones</label>
+      <label><input type="checkbox" data-toggle="incendio" checked> Incendios</label>
+      <label><input type="checkbox" data-toggle="sismo" checked> Suelo y sismos</label>
+      <label><input type="checkbox" data-toggle="seguro" checked> Lugares seguros</label>
+      <label><input type="checkbox" data-toggle="ruta" checked> Rutas de escape</label>
+    </section>
+
+    <section class="panel-seccion" aria-labelledby="t-leyenda">
+      <h2 id="t-leyenda">Leyenda</h2>
+      <ul>
+        <li><span class="muestra zona" style="background:var(--huaico)"></span> Huaico</li>
+        <li><span class="muestra zona" style="background:var(--inundacion)"></span> Inundación</li>
+        <li><span class="muestra zona" style="background:var(--incendio)"></span> Incendio</li>
+        <li><span class="muestra zona" style="background:var(--sismo)"></span> Suelo blando (sismo)</li>
+        <li><span class="muestra" style="background:var(--seguro)"></span> Lugar seguro</li>
+        <li><span class="muestra linea"></span> Ruta de escape</li>
+      </ul>
+    </section>
+
+    <section class="panel-seccion" aria-labelledby="t-contactos">
+      <h2 id="t-contactos">Si hay una emergencia</h2>
+      <p>Mantén la calma, aléjate de la zona de peligro por la ruta más cercana y avisa a tu familia.</p>
+      <ul>
+        <li>Policía: 105</li>
+        <li>Bomberos: 116</li>
+        <li>SAMU: 106</li>
+      </ul>
+      <p class="aviso">Confirma estos números con la municipalidad distrital de Aplao.</p>
+    </section>
+  </aside>
+</main>
+
+<p class="aviso" style="max-width:1200px;margin:.75rem auto 0;padding:0 1.25rem">
+  Información de referencia con datos de ejemplo. Las zonas y rutas deben validarse con INDECI, el gobierno regional y la municipalidad antes de tomarse como oficiales.
+</p>
+
+<footer class="pie">
+  <details class="admin">
+    <summary>Panel de administración</summary>
+    <div class="admin-cuerpo">
+      <p>Agrega zonas de riesgo, lugares seguros o rutas. Haz clic en el mapa mientras el formulario está abierto para tomar la posición.</p>
+
+      <label>Clave de acceso
+        <input type="password" id="clave" autocomplete="off" placeholder="Ingresa la clave">
+      </label>
+      <button type="button" class="secundario" id="btn-entrar">Entrar</button>
+      <p class="mensaje" id="msg-clave" role="status"></p>
+
+      <form id="form-admin" class="oculto" autocomplete="off">
+        <label>Tipo
+          <select id="f-tipo">
+            <option value="huaico">Huaico (zona)</option>
+            <option value="inundacion">Inundación (zona)</option>
+            <option value="incendio">Incendio (zona)</option>
+            <option value="sismo">Suelo blando (zona)</option>
+            <option value="seguro">Lugar seguro (punto)</option>
+          </select>
+        </label>
+        <label>Nombre
+          <input type="text" id="f-nombre" maxlength="60" required>
+        </label>
+        <div class="fila">
+          <label>Latitud
+            <input type="number" id="f-lat" step="0.00001" required>
+          </label>
+          <label>Longitud
+            <input type="number" id="f-lng" step="0.00001" required>
+          </label>
+        </div>
+        <label>Radio en metros (solo zonas, 20 a 1000)
+          <input type="number" id="f-radio" min="20" max="1000" value="120">
+        </label>
+        <div class="fila">
+          <button type="submit">Agregar al mapa</button>
+          <button type="button" class="secundario" id="btn-reiniciar">Restaurar ejemplo</button>
+        </div>
+        <p class="mensaje" id="msg-form" role="status"></p>
+      </form>
+
+      <div id="panel-lista" class="oculto">
+        <h3 style="font-size:1.05rem">Elementos cargados</h3>
+        <ul class="lista-admin" id="lista-admin"></ul>
+      </div>
+    </div>
+  </details>
+  <p style="margin-top:1rem">Mapa de Riesgos Aplao · Versión de prueba</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  /* ====== CONFIGURACIÓN ====== */
+  const CLAVE_ADMIN = "aplao2026";                  // Cambiar antes de publicar
+  const CLAVE_STORAGE = "mapaRiesgosAplao:leaflet:v1";
+  const CENTRO = [-16.0747, -72.4939];             // Aproximado, Aplao
+  const COLORES = {
+    huaico: "#B3261E", inundacion: "#1F5F8B", incendio: "#D9731A",
+    sismo: "#6B4C9A", seguro: "#2E7D4F", ruta: "#2A211B"
+  };
+  const ETIQUETAS = {
+    huaico: "Huaico", inundacion: "Inundación", incendio: "Incendio",
+    sismo: "Suelo blando", seguro: "Lugar seguro", ruta: "Ruta de escape"
+  };
+
+  /* Datos de ejemplo (aproximados, para la demostración) */
+  const EJEMPLO = [
+    { id: 1, tipo: "huaico", nombre: "Cauce de huaico", lat: -16.0715, lng: -72.4975, r: 150 },
+    { id: 2, tipo: "inundacion", nombre: "Ribera del río", lat: -16.0800, lng: -72.4990, r: 120 },
+    { id: 3, tipo: "incendio", nombre: "Ladera con vegetación seca", lat: -16.0650, lng: -72.5040, r: 160 },
+    { id: 4, tipo: "sismo", nombre: "Suelo blando (ejemplo)", lat: -16.0770, lng: -72.4900, r: 350 },
+    { id: 5, tipo: "seguro", nombre: "I.E. (punto de encuentro)", lat: -16.0730, lng: -72.4960 },
+    { id: 6, tipo: "seguro", nombre: "Local comunal", lat: -16.0745, lng: -72.4880 },
+    { id: 7, tipo: "seguro", nombre: "Zona alta segura", lat: -16.0660, lng: -72.4850 },
+    { id: 8, tipo: "seguro", nombre: "Centro de salud", lat: -16.0800, lng: -72.4840 },
+    { id: 9, tipo: "ruta", nombre: "Ruta de escape 1", pts: [
+        [-16.0747, -72.4939], [-16.0720, -72.4910], [-16.0690, -72.4880], [-16.0660, -72.4850]] },
+    { id: 10, tipo: "ruta", nombre: "Ruta de escape 2", pts: [
+        [-16.0730, -72.4960], [-16.0700, -72.4985], [-16.0670, -72.5000], [-16.0645, -72.5020]] }
+  ];
+
+  let datos = cargar();
+  let mapa = null;
+  let capas = {};          // tipo -> L.LayerGroup
+  let marcadorAdmin = null;
+
+  /* ====== ALMACENAMIENTO ====== */
+  function cargar() {
+    try {
+      const g = localStorage.getItem(CLAVE_STORAGE);
+      if (g) { const p = JSON.parse(g); if (Array.isArray(p)) return p; }
+    } catch (e) { /* sin almacenamiento */ }
+    return copiaEjemplo();
+  }
+  function copiaEjemplo() { return JSON.parse(JSON.stringify(EJEMPLO)); }
+  function guardar() {
+    try { localStorage.setItem(CLAVE_STORAGE, JSON.stringify(datos)); } catch (e) { /* solo sesión */ }
+  }
+
+  /* ====== MAPA ====== */
+  function iniciarMapa() {
+    mapa = L.map("mapa", { zoomControl: true }).setView(CENTRO, 15);
+    const satelite = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 19,
+      attribution: 'Imágenes &copy; Esri, Maxar, Earthstar Geographics y colaboradores de la comunidad GIS'
+    });
+    const calles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> colaboradores'
+    });
+    satelite.addTo(mapa);
+    L.control.layers({ "Satélite": satelite, "Calles": calles }, null, { position: "topleft" }).addTo(mapa);
+
+    mapa.on("click", e => {
+      if (!document.getElementById("form-admin").classList.contains("oculto")) {
+        colocarPosicion(e.latlng.lat, e.latlng.lng);
+      }
+    });
+
+    dibujar();
+  }
+
+  function crearContenidoPopup(d) {
+    const cont = document.createElement("div");
+    const t = document.createElement("div");
+    t.className = "popup-titulo";
+    t.textContent = d.nombre;
+    const tipo = document.createElement("div");
+    tipo.className = "popup-tipo";
+    tipo.textContent = ETIQUETAS[d.tipo] || d.tipo;
+    cont.appendChild(t);
+    cont.appendChild(tipo);
+    return cont;
+  }
+
+  function dibujar() {
+    if (!mapa) return;
+
+    Object.values(capas).forEach(g => g.remove());
+    capas = {};
+    Object.keys(ETIQUETAS).forEach(t => { capas[t] = L.layerGroup(); });
+
+    datos.forEach(d => {
+      const color = COLORES[d.tipo] || "#2A211B";
+      const grupo = capas[d.tipo];
+      if (!grupo) return;
+
+      if (d.tipo === "ruta" && Array.isArray(d.pts) && d.pts.length > 1) {
+        L.polyline(d.pts, {
+          color, weight: 4, dashArray: "10 7", lineCap: "round"
+        }).bindPopup(crearContenidoPopup(d)).addTo(grupo);
+        return;
+      }
+
+      if (d.r) {
+        L.circle([d.lat, d.lng], {
+          radius: d.r, color, weight: 2, fillColor: color, fillOpacity: .25, dashArray: "6 5"
+        }).bindPopup(crearContenidoPopup(d)).addTo(grupo);
+        return;
+      }
+
+      L.circleMarker([d.lat, d.lng], {
+        radius: 9, color: "#FFFFFF", weight: 2.5, fillColor: color, fillOpacity: 1
+      }).bindPopup(crearContenidoPopup(d)).addTo(grupo);
+    });
+
+    aplicarFiltros();
+    renderLista();
+  }
+
+  /* ====== CAPAS ====== */
+  function aplicarFiltros() {
+    document.querySelectorAll("[data-toggle]").forEach(cb => {
+      const grupo = capas[cb.dataset.toggle];
+      if (!grupo) return;
+      if (cb.checked) grupo.addTo(mapa); else grupo.remove();
+    });
+  }
+  document.querySelectorAll("[data-toggle]").forEach(cb => cb.addEventListener("change", aplicarFiltros));
+
+  /* ====== PANEL DESPLEGABLE ====== */
+  const escenario = document.getElementById("escenario");
+  const btnPanel = document.getElementById("btn-panel");
+  const panel = document.getElementById("panel");
+  function alternarPanel() {
+    const abierto = !panel.classList.contains("oculto");
+    panel.classList.toggle("oculto", abierto);
+    escenario.classList.toggle("panel-cerrado", abierto);
+    btnPanel.textContent = abierto ? "◀" : "▶";
+    btnPanel.setAttribute("aria-expanded", String(!abierto));
+    btnPanel.setAttribute("aria-label", abierto ? "Mostrar panel de capas y leyenda" : "Ocultar panel de capas y leyenda");
+    if (mapa) setTimeout(() => mapa.invalidateSize(), 320);
+  }
+  btnPanel.addEventListener("click", alternarPanel);
+  if (window.matchMedia("(max-width: 600px)").matches) alternarPanel();
+
+  /* ====== ADMINISTRACIÓN ====== */
+  const btnEntrar = document.getElementById("btn-entrar");
+  const inputClave = document.getElementById("clave");
+  const formAdmin = document.getElementById("form-admin");
+  const panelLista = document.getElementById("panel-lista");
+
+  function entrar() {
+    if (inputClave.value === CLAVE_ADMIN) {
+      formAdmin.classList.remove("oculto");
+      panelLista.classList.remove("oculto");
+      document.getElementById("msg-clave").textContent = "Acceso concedido.";
+      inputClave.value = "";
+      renderLista();
+    } else {
+      document.getElementById("msg-clave").textContent = "Clave incorrecta. Intenta de nuevo.";
+    }
+  }
+  btnEntrar.addEventListener("click", entrar);
+  inputClave.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); entrar(); } });
+
+  function colocarPosicion(lat, lng) {
+    document.getElementById("f-lat").value = lat.toFixed(5);
+    document.getElementById("f-lng").value = lng.toFixed(5);
+    if (marcadorAdmin) marcadorAdmin.remove();
+    marcadorAdmin = L.circleMarker([lat, lng], {
+      radius: 6, color: "#2A211B", weight: 2, fillColor: "#FFFFFF", fillOpacity: 1
+    }).addTo(mapa);
+  }
+
+  formAdmin.addEventListener("submit", e => {
+    e.preventDefault();
+    const msg = document.getElementById("msg-form");
+    const tipo = document.getElementById("f-tipo").value;
+    const nombre = document.getElementById("f-nombre").value.trim();
+    const lat = Number(document.getElementById("f-lat").value);
+    const lng = Number(document.getElementById("f-lng").value);
+    const radio = Number(document.getElementById("f-radio").value);
+
+    if (!nombre) { msg.textContent = "Escribe un nombre para el elemento."; return; }
+    if (!(lat >= -18 && lat <= -14 && lng >= -74 && lng <= -71)) { msg.textContent = "La posición no parece estar en Perú. Revisa latitud y longitud."; return; }
+
+    const nuevo = { id: Date.now(), tipo, nombre, lat, lng };
+    if (tipo !== "seguro") {
+      if (!(radio >= 20 && radio <= 1000)) { msg.textContent = "El radio debe estar entre 20 y 1000 metros."; return; }
+      nuevo.r = radio;
+    }
+
+    datos.push(nuevo);
+    guardar();
+    dibujar();
+    if (marcadorAdmin) { marcadorAdmin.remove(); marcadorAdmin = null; }
+    formAdmin.reset();
+    document.getElementById("f-radio").value = 120;
+    msg.textContent = "Elemento agregado al mapa.";
+  });
+
+  document.getElementById("btn-reiniciar").addEventListener("click", () => {
+    if (!confirm("¿Restaurar los datos de ejemplo? Se perderán los cambios guardados.")) return;
+    datos = copiaEjemplo();
+    guardar();
+    dibujar();
+    document.getElementById("msg-form").textContent = "Datos de ejemplo restaurados.";
+  });
+
+  function renderLista() {
+    const ul = document.getElementById("lista-admin");
+    if (!ul) return;
+    ul.textContent = "";
+    datos.forEach(d => {
+      const li = document.createElement("li");
+      const span = document.createElement("span");
+      span.textContent = d.nombre + " (" + (ETIQUETAS[d.tipo] || d.tipo) + ")";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "secundario";
+      btn.textContent = "Quitar";
+      btn.addEventListener("click", () => {
+        datos = datos.filter(x => x.id !== d.id);
+        guardar();
+        dibujar();
+      });
+      li.appendChild(span);
+      li.appendChild(btn);
+      ul.appendChild(li);
+    });
+  }
+
+  iniciarMapa();
+})();
+</script>
+</body>
+</html>
