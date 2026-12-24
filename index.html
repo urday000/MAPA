@@ -565,12 +565,10 @@
     return String(texto).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   }
 
+  // Solo se buscan departamento, provincia, distrito y anexos.
+  // Las zonas, rutas y puntos de riesgo no aparecen en la búsqueda.
   function todosLosLugares() {
-    const elementos = datos.map(d => {
-      const pos = d.pts ? d.pts[0] : [d.lat, d.lng];
-      return { tipo: d.tipo, nombre: d.nombre, lat: pos[0], lng: pos[1], zoom: 16, popup: d };
-    });
-    return [...LUGARES, ...ANEXOS, ...elementos];
+    return [...LUGARES, ...ANEXOS];
   }
 
   function irA(lugar) {
