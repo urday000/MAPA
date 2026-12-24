@@ -62,6 +62,9 @@
   .fila { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
   @media (max-width: 520px) { .fila { grid-template-columns: 1fr; } }
   .botones { display: flex; gap: .4rem; flex-wrap: wrap; }
+  .fila4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+  @media (max-width: 800px) { .fila4 { grid-template-columns: 1fr 1fr; } }
+  .ubic-item { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .45rem 0; border-bottom: 1px solid var(--borde); }
 
   button {
     font: inherit; padding: .5rem .85rem; border-radius: 4px; cursor: pointer;
@@ -129,6 +132,59 @@
 
     <!-- ===================== INFORMES ===================== -->
     <section id="seccion-informes" aria-labelledby="t-informes">
+      <section class="tarjeta" style="margin-bottom:1rem" aria-labelledby="t-ubic">
+        <h2 id="t-ubic">Filtrar por ubicación</h2>
+        <div class="fila4">
+          <label>Región
+            <select id="fu-region"></select>
+          </label>
+          <label>Provincia
+            <select id="fu-provincia"></select>
+          </label>
+          <label>Distrito
+            <select id="fu-distrito"></select>
+          </label>
+          <label>Anexo
+            <select id="fu-anexo"></select>
+          </label>
+        </div>
+        <div class="botones" style="margin-top:.5rem">
+          <button type="button" class="secundario pequeno" id="fu-limpiar">Quitar filtros</button>
+          <button type="button" class="secundario pequeno" id="fu-semilla">Cargar base de Aplao</button>
+        </div>
+        <p class="aviso" id="fu-resumen" style="margin-top:.5rem"></p>
+
+        <div class="rejilla" style="margin-top:.75rem">
+          <div>
+            <h3>Ubicaciones registradas</h3>
+            <ul class="lista" id="lista-ubicaciones"></ul>
+            <p class="vacio oculto" id="ubic-vacia">Todavía no hay ubicaciones. Usa "Cargar base de Aplao" o agrega una.</p>
+          </div>
+          <form id="form-ubic" autocomplete="off">
+            <h3>Agregar ubicación</h3>
+            <label>Región
+              <input type="text" id="nu-region" list="sug-region" maxlength="60" required>
+            </label>
+            <label>Provincia
+              <input type="text" id="nu-provincia" list="sug-provincia" maxlength="60">
+            </label>
+            <label>Distrito
+              <input type="text" id="nu-distrito" list="sug-distrito" maxlength="60">
+            </label>
+            <label>Anexo o sector (opcional)
+              <input type="text" id="nu-anexo" maxlength="60">
+            </label>
+            <div class="botones">
+              <button type="submit">Agregar ubicación</button>
+            </div>
+            <p class="mensaje" id="msg-ubic" role="status"></p>
+          </form>
+        </div>
+        <datalist id="sug-region"></datalist>
+        <datalist id="sug-provincia"></datalist>
+        <datalist id="sug-distrito"></datalist>
+      </section>
+
       <div class="rejilla">
         <section class="tarjeta" aria-labelledby="t-importar">
           <h2 id="t-importar">Importar informe</h2>
@@ -139,6 +195,9 @@
   "codigo": "A6876",
   "titulo": "Evaluación de peligros geológicos en Aplao, Casquina y Caspani",
   "entidad": "INGEMMET",
+  "region": "Arequipa",
+  "provincia": "Castilla",
+  "distrito": "Aplao",
   "fecha": "Abril 2019",
   "fuente": "INGEMMET, Informe Técnico A6876, abril 2019",
   "fichas": [
@@ -259,6 +318,10 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
                 <input type="color" id="ff-color" value="#B3261E">
               </label>
             </div>
+            <label>Anexo o sector
+              <input type="text" id="ff-anexo" list="lista-anexos" maxlength="60">
+            </label>
+            <datalist id="lista-anexos"></datalist>
             <div class="vista-leyenda" id="ff-vista"></div>
             <div class="botones">
               <button type="button" class="secundario" id="btn-guardar-ficha">Guardar cambios</button>
@@ -424,6 +487,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
   const db = getFirestore(app);
   const COL_ELEMENTOS = "elementos_mapa";
   const COL_INFORMES = "informes";
+  const COL_UBICACIONES = "ubicaciones";
 
   /* ====== CONSTANTES ====== */
   const $ = id => document.getElementById(id);
@@ -770,7 +834,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
   function renderListaInformes() {
     const ul = $("lista-informes"); ul.textContent = "";
     $("informes-vacio").classList.toggle("oculto", informesActuales.length > 0);
-    informesActuales.forEach(inf => {
+    informesFiltrados().forEach(inf => {
       const li = document.createElement("li");
       if (inf.id === informeSel) li.classList.add("seleccionada");
       const info = document.createElement("div");
@@ -816,6 +880,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     const inf = informeActual(); if (!inf) return;
     (inf.fichas || []).forEach((f, idx) => {
       if (filtroEstado !== "todas" && f.estado !== filtroEstado) return;
+      if (filtroUbic.anexo && (f.anexo || "") !== filtroUbic.anexo) return;
       const li = document.createElement("li");
       if (idx === fichaSel) li.classList.add("seleccionada");
       const info = document.createElement("div");
@@ -860,6 +925,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     $("ff-danos").value = f.danos || "";
     $("ff-recomendaciones").value = (f.recomendaciones || []).join("\n");
     $("ff-pagina").value = f.pagina || "";
+    $("ff-anexo").value = f.anexo || "";
     $("ff-color").value = f.color || COLOR_NIVEL[f.nivel] || "#B3261E";
     const linea = f.forma === "linea";
     $("ff-lat").disabled = linea; $("ff-lng").disabled = linea;
@@ -892,6 +958,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
       danos: $("ff-danos").value.trim(),
       recomendaciones: recs,
       pagina: $("ff-pagina").value.trim(),
+      anexo: $("ff-anexo").value.trim() || null,
       color: $("ff-color").value
     };
   }
@@ -980,6 +1047,10 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
       recomendaciones: f.recomendaciones || [],
       fuente: inf.fuente || (inf.codigo ? "INGEMMET, Informe Técnico " + inf.codigo : null),
       informeId: inf.id,
+      region: inf.ubicacion?.region || null,
+      provincia: inf.ubicacion?.provincia || null,
+      distrito: inf.ubicacion?.distrito || null,
+      anexo: f.anexo || null,
       fichaIdx: fichaSel,
       lat: f.forma === "linea" ? null : Number(f.lat),
       lng: f.forma === "linea" ? null : Number(f.lng),
@@ -1054,6 +1125,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     if (error) { msg.className = "mensaje error"; msg.textContent = error; return; }
 
     const fichas = obj.fichas.map(f => ({
+      anexo: f.anexo || null,
       nombre: String(f.nombre).slice(0, 100),
       tipo: f.tipo, forma: f.forma,
       nivel: f.nivel || null,
@@ -1072,6 +1144,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     try {
       await addDoc(collection(db, COL_INFORMES), {
         codigo: obj.codigo || null, titulo: obj.titulo, entidad: obj.entidad || null,
+        ubicacion: { region: obj.region || null, provincia: obj.provincia || null, distrito: obj.distrito || null },
         fecha: obj.fecha || null, fuente: obj.fuente || null, fichas,
         creado: serverTimestamp()
       });
@@ -1082,17 +1155,198 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
   });
 
   /* ====== SUSCRIPCIONES ====== */
-  let desInformes = null, desElementos = null;
+  let desInformes = null, desElementos = null, desUbic = null;
+  let ubicacionesActuales = [];
+  let filtroUbic = { region: "", provincia: "", distrito: "", anexo: "" };
+
+  const BASE_APLAO = [
+    { region: "Arequipa", provincia: "Castilla", distrito: "Aplao", anexo: null },
+    { region: "Arequipa", provincia: "Castilla", distrito: "Aplao", anexo: "Casquina" },
+    { region: "Arequipa", provincia: "Castilla", distrito: "Aplao", anexo: "Caspani" }
+  ];
+
+  /* Todas las ubicaciones conocidas: catálogo + las de informes y fichas */
+  function todasUbicaciones() {
+    const lista = [];
+    ubicacionesActuales.forEach(u => lista.push({ region: u.region, provincia: u.provincia || "", distrito: u.distrito || "", anexo: u.anexo || "" }));
+    informesActuales.forEach(inf => {
+      const ub = inf.ubicacion || {};
+      if (ub.region) lista.push({ region: ub.region, provincia: ub.provincia || "", distrito: ub.distrito || "", anexo: "" });
+      (inf.fichas || []).forEach(f => { if (f.anexo) lista.push({ region: ub.region || "", provincia: ub.provincia || "", distrito: ub.distrito || "", anexo: f.anexo }); });
+    });
+    return lista;
+  }
+
+  function coincideUbic(x, f) {
+    return (!f.region || x.region === f.region) &&
+           (!f.provincia || x.provincia === f.provincia) &&
+           (!f.distrito || x.distrito === f.distrito);
+  }
+
+  function unicos(arr) { return [...new Set(arr.filter(Boolean))].sort((a, b) => a.localeCompare(b, "es")); }
+
+  function llenarSelect(id, valores, actual) {
+    const sel = $(id);
+    sel.textContent = "";
+    const todas = document.createElement("option");
+    todas.value = ""; todas.textContent = "Todas";
+    sel.appendChild(todas);
+    valores.forEach(v => { const o = document.createElement("option"); o.value = v; o.textContent = v; sel.appendChild(o); });
+    sel.value = valores.includes(actual) ? actual : "";
+  }
+
+  function llenarFiltrosUbic() {
+    const u = todasUbicaciones();
+    const regiones = unicos(u.map(x => x.region));
+    const provincias = unicos(u.filter(x => coincideUbic(x, { region: filtroUbic.region })).map(x => x.provincia));
+    const distritos = unicos(u.filter(x => coincideUbic(x, { region: filtroUbic.region, provincia: filtroUbic.provincia })).map(x => x.distrito));
+    const anexos = unicos(u.filter(x => coincideUbic(x, { region: filtroUbic.region, provincia: filtroUbic.provincia, distrito: filtroUbic.distrito })).map(x => x.anexo));
+
+    filtroUbic.region = regiones.includes(filtroUbic.region) ? filtroUbic.region : "";
+    filtroUbic.provincia = provincias.includes(filtroUbic.provincia) ? filtroUbic.provincia : "";
+    filtroUbic.distrito = distritos.includes(filtroUbic.distrito) ? filtroUbic.distrito : "";
+    filtroUbic.anexo = anexos.includes(filtroUbic.anexo) ? filtroUbic.anexo : "";
+
+    llenarSelect("fu-region", regiones, filtroUbic.region);
+    llenarSelect("fu-provincia", provincias, filtroUbic.provincia);
+    llenarSelect("fu-distrito", distritos, filtroUbic.distrito);
+    llenarSelect("fu-anexo", anexos, filtroUbic.anexo);
+
+    fillDatalist("sug-region", regiones);
+    fillDatalist("sug-provincia", provincias);
+    fillDatalist("sug-distrito", distritos);
+    fillDatalist("lista-anexos", unicos(u.map(x => x.anexo)));
+  }
+
+  function fillDatalist(id, valores) {
+    const dl = $(id); dl.textContent = "";
+    valores.forEach(v => { const o = document.createElement("option"); o.value = v; dl.appendChild(o); });
+  }
+
+  function informesFiltrados() {
+    return informesActuales.filter(inf => {
+      const ub = inf.ubicacion || {};
+      const anexos = (inf.fichas || []).map(f => f.anexo).filter(Boolean);
+      if (filtroUbic.region && ub.region !== filtroUbic.region) return false;
+      if (filtroUbic.provincia && ub.provincia !== filtroUbic.provincia) return false;
+      if (filtroUbic.distrito && ub.distrito !== filtroUbic.distrito) return false;
+      if (filtroUbic.anexo && !anexos.includes(filtroUbic.anexo)) return false;
+      return true;
+    });
+  }
+
+  function contarInformes(u) {
+    return informesActuales.filter(inf => {
+      const ub = inf.ubicacion || {};
+      if (u.region && ub.region !== u.region) return false;
+      if (u.provincia && ub.provincia !== u.provincia) return false;
+      if (u.distrito && ub.distrito !== u.distrito) return false;
+      if (u.anexo && !(inf.fichas || []).some(f => f.anexo === u.anexo)) return false;
+      return true;
+    }).length;
+  }
+
+  function renderListaUbicaciones() {
+    const ul = $("lista-ubicaciones"); ul.textContent = "";
+    $("ubic-vacia").classList.toggle("oculto", ubicacionesActuales.length > 0);
+    const orden = [...ubicacionesActuales].sort((a, b) =>
+      (a.region + a.provincia + a.distrito + (a.anexo || "")).localeCompare(b.region + b.provincia + b.distrito + (b.anexo || ""), "es"));
+    orden.forEach(u => {
+      const li = document.createElement("li"); li.className = "ubic-item";
+      const info = document.createElement("div");
+      const t = document.createElement("strong");
+      t.textContent = [u.region, u.provincia, u.distrito, u.anexo].filter(Boolean).join(" › ");
+      const m = document.createElement("div"); m.className = "meta";
+      m.textContent = contarInformes(u) + " informe(s)";
+      info.appendChild(t); info.appendChild(m);
+      const acc = document.createElement("div"); acc.className = "acciones";
+      const bF = document.createElement("button"); bF.type = "button"; bF.className = "secundario pequeno"; bF.textContent = "Filtrar";
+      bF.addEventListener("click", () => {
+        filtroUbic = { region: u.region || "", provincia: u.provincia || "", distrito: u.distrito || "", anexo: u.anexo || "" };
+        renderTodoUbic();
+      });
+      const bE = document.createElement("button"); bE.type = "button"; bE.className = "peligro pequeno"; bE.textContent = "Eliminar";
+      bE.addEventListener("click", async () => {
+        if (!confirm("¿Eliminar esta ubicación del catálogo? Los informes no se borran.")) return;
+        try { await deleteDoc(doc(db, COL_UBICACIONES, u.id)); } catch (err) { alert("No se pudo eliminar."); }
+      });
+      acc.appendChild(bF); acc.appendChild(bE);
+      li.appendChild(info); li.appendChild(acc);
+      ul.appendChild(li);
+    });
+  }
+
+  function actualizarResumenUbic() {
+    const partes = [filtroUbic.region, filtroUbic.provincia, filtroUbic.distrito, filtroUbic.anexo].filter(Boolean);
+    const n = informesFiltrados().length;
+    $("fu-resumen").textContent = (partes.length ? "Filtro: " + partes.join(" › ") + ". " : "Sin filtro. ") +
+      n + " informe(s) mostrado(s).";
+  }
+
+  function renderTodoUbic() {
+    llenarFiltrosUbic();
+    renderListaInformes();
+    if (informeSel) renderListaFichas();
+    renderListaUbicaciones();
+    actualizarResumenUbic();
+  }
+
+  ["fu-region", "fu-provincia", "fu-distrito", "fu-anexo"].forEach(id => {
+    $(id).addEventListener("change", () => {
+      const v = $(id).value;
+      if (id === "fu-region") { filtroUbic.region = v; filtroUbic.provincia = ""; filtroUbic.distrito = ""; filtroUbic.anexo = ""; }
+      if (id === "fu-provincia") { filtroUbic.provincia = v; filtroUbic.distrito = ""; filtroUbic.anexo = ""; }
+      if (id === "fu-distrito") { filtroUbic.distrito = v; filtroUbic.anexo = ""; }
+      if (id === "fu-anexo") { filtroUbic.anexo = v; }
+      renderTodoUbic();
+    });
+  });
+
+  $("fu-limpiar").addEventListener("click", () => {
+    filtroUbic = { region: "", provincia: "", distrito: "", anexo: "" };
+    renderTodoUbic();
+  });
+
+  $("form-ubic").addEventListener("submit", async e => {
+    e.preventDefault();
+    const msg = $("msg-ubic");
+    const u = {
+      region: $("nu-region").value.trim(),
+      provincia: $("nu-provincia").value.trim() || null,
+      distrito: $("nu-distrito").value.trim() || null,
+      anexo: $("nu-anexo").value.trim() || null
+    };
+    if (!u.region) { msg.className = "mensaje error"; msg.textContent = "Escribe al menos la región."; return; }
+    const repetida = ubicacionesActuales.some(x => x.region === u.region && (x.provincia || null) === u.provincia &&
+      (x.distrito || null) === u.distrito && (x.anexo || null) === u.anexo);
+    if (repetida) { msg.className = "mensaje error"; msg.textContent = "Esa ubicación ya existe."; return; }
+    try {
+      await addDoc(collection(db, COL_UBICACIONES), { ...u, creado: serverTimestamp() });
+      msg.className = "mensaje ok"; msg.textContent = "Ubicación agregada.";
+      $("form-ubic").reset();
+    } catch (err) { msg.className = "mensaje error"; msg.textContent = "No se pudo guardar la ubicación."; }
+  });
+
+  $("fu-semilla").addEventListener("click", async () => {
+    if (ubicacionesActuales.length) { alert("Ya hay ubicaciones en el catálogo."); return; }
+    try {
+      for (const u of BASE_APLAO) await addDoc(collection(db, COL_UBICACIONES), { ...u, creado: serverTimestamp() });
+    } catch (err) { alert("No se pudo cargar la base."); }
+  });
   function escuchar() {
     desInformes = onSnapshot(query(collection(db, COL_INFORMES), orderBy("creado", "desc")), snap => {
       informesActuales = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      renderListaInformes();
+      renderTodoUbic();
       if (informeSel) {
         const inf = informeActual();
         if (inf) { renderListaFichas(); if (fichaSel !== null && fichaBuffer && inf.fichas[fichaSel]?.estado !== fichaBuffer.estado) { /* refresco visual */ } }
         else { informeSel = null; $("detalle-informe").classList.add("oculto"); $("sin-informe").classList.remove("oculto"); }
       }
       $("informes-vacio").classList.toggle("oculto", informesActuales.length > 0);
+    }, () => {});
+    desUbic = onSnapshot(query(collection(db, COL_UBICACIONES), orderBy("creado", "desc")), snap => {
+      ubicacionesActuales = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderTodoUbic();
     }, () => {});
     desElementos = onSnapshot(query(collection(db, COL_ELEMENTOS), orderBy("creado", "desc")), snap => {
       elementosActuales = snap.docs.map(d => ({ id: d.id, ...d.data() }));
