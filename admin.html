@@ -17,267 +17,395 @@
     --borde: #D9CBB4;
     --seguro: #2E7D4F;
     --error: #B3261E;
+    --alerta: #D9731A;
   }
   * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--papel);
-    color: var(--tinta);
-    font-family: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
-    line-height: 1.5;
-  }
-  h1, h2 { font-family: "Fraunces", Georgia, serif; margin: 0 0 .5rem; line-height: 1.15; }
-  h1 { font-size: 1.8rem; font-weight: 800; }
-  h2 { font-size: 1.2rem; font-weight: 600; }
-  p { margin: 0 0 .75rem; }
-  .aviso { color: var(--tinta-suave); font-size: .92rem; }
-  .wrap { max-width: 1150px; margin: 0 auto; padding: 1.25rem; }
-  .cabecera {
-    display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
-    border-bottom: 1px solid var(--borde); padding-bottom: 1rem; margin-bottom: 1rem;
-  }
+  body { margin: 0; background: var(--papel); color: var(--tinta); font-family: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.5; }
+  h1, h2, h3 { font-family: "Fraunces", Georgia, serif; margin: 0 0 .5rem; line-height: 1.15; }
+  h1 { font-size: 1.6rem; font-weight: 800; }
+  h2 { font-size: 1.15rem; font-weight: 600; }
+  h3 { font-size: 1rem; font-weight: 600; }
+  p { margin: 0 0 .6rem; }
+  .aviso { color: var(--tinta-suave); font-size: .9rem; }
   .oculto { display: none !important; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 1rem; }
+
+  /* Barra de herramientas */
+  .barra {
+    position: sticky; top: 0; z-index: 900; background: var(--tinta); color: var(--papel);
+    border-bottom: 1px solid var(--borde);
+  }
+  .barra .wrap { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; padding-top: .5rem; padding-bottom: .5rem; }
+  .barra .titulo { font-family: "Fraunces", Georgia, serif; font-weight: 800; margin-right: auto; font-size: 1.05rem; }
+  .barra button {
+    background: transparent; color: var(--papel); border: 1px solid transparent; border-radius: 4px;
+    padding: .45rem .8rem; cursor: pointer; font: inherit;
+  }
+  .barra button.activo { background: var(--papel); color: var(--tinta); }
+  .barra a { color: var(--papel); font-size: .95rem; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+    outline: 3px solid var(--seguro); outline-offset: 2px;
+  }
 
   .tarjeta { border: 1px solid var(--borde); border-radius: 6px; padding: 1rem; background: var(--papel); }
-  .rejilla { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
-  @media (min-width: 900px) { .rejilla { grid-template-columns: 1.15fr 1fr; align-items: start; } }
+  .rejilla { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .rejilla { grid-template-columns: 1fr 1fr; align-items: start; } }
+  @media (min-width: 900px) { .rejilla.ancha { grid-template-columns: 340px 1fr; } }
 
-  form { display: grid; gap: .75rem; }
-  label { display: grid; gap: .25rem; font-size: .95rem; }
+  form { display: grid; gap: .6rem; }
+  label { display: grid; gap: .25rem; font-size: .92rem; }
   input, select, textarea {
-    font: inherit; padding: .5rem; border: 1px solid var(--borde);
-    border-radius: 4px; background: #FFFDF8; color: var(--tinta);
+    font: inherit; padding: .45rem; border: 1px solid var(--borde); border-radius: 4px; background: #FFFDF8; color: var(--tinta); width: 100%;
   }
   textarea { resize: vertical; min-height: 56px; }
-  input[type="color"] { padding: 2px; height: 40px; width: 100%; }
+  input[type="color"] { padding: 2px; height: 36px; }
   .fila { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
   @media (max-width: 520px) { .fila { grid-template-columns: 1fr; } }
+  .botones { display: flex; gap: .4rem; flex-wrap: wrap; }
 
   button {
-    font: inherit; padding: .55rem .9rem; border-radius: 4px; cursor: pointer;
+    font: inherit; padding: .5rem .85rem; border-radius: 4px; cursor: pointer;
     border: 1px solid var(--tinta); background: var(--tinta); color: var(--papel);
   }
   button.secundario { background: transparent; color: var(--tinta); }
   button.peligro { background: transparent; color: var(--error); border-color: var(--error); }
-  button:disabled { opacity: .6; cursor: wait; }
-  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
-    outline: 3px solid var(--seguro); outline-offset: 2px;
-  }
-  a.enlace { color: var(--tinta); font-weight: 600; }
+  button.ok { background: var(--seguro); border-color: var(--seguro); color: #fff; }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  .pequeno { padding: .3rem .6rem; font-size: .88rem; }
 
-  #mapa-admin { height: 340px; border-radius: 4px; border: 1px solid var(--borde); margin-bottom: .75rem; }
+  #mapa-admin { height: 360px; border-radius: 4px; border: 1px solid var(--borde); margin-bottom: .6rem; }
+  .bloque { border: 1px dashed var(--borde); border-radius: 4px; padding: .6rem; font-size: .92rem; display: grid; gap: .5rem; }
+  .vista-leyenda { display: flex; align-items: center; gap: .6rem; font-size: .92rem; padding: .45rem .6rem; border: 1px solid var(--borde); border-radius: 4px; }
+  .muestra { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,.35); font-size: 15px; flex: 0 0 28px; }
+  .muestra-linea { width: 32px; border-top: 4px solid; flex: 0 0 32px; }
 
-  .bloque {
-    border: 1px dashed var(--borde); border-radius: 4px; padding: .6rem;
-    font-size: .92rem; display: grid; gap: .5rem;
-  }
-  .leyenda-vista {
-    display: flex; align-items: center; gap: .6rem; font-size: .95rem;
-    padding: .5rem .6rem; border: 1px solid var(--borde); border-radius: 4px;
-  }
-  .muestra-simbolo {
-    width: 30px; height: 30px; border-radius: 50%; border: 2px solid #FFFFFF;
-    display: inline-flex; align-items: center; justify-content: center;
-    box-shadow: 0 1px 3px rgba(0,0,0,.35); font-size: 16px; flex: 0 0 30px;
-  }
-  .muestra-linea { width: 34px; height: 0; border-top: 4px solid; flex: 0 0 34px; }
-
-  .mensaje { min-height: 1.2em; font-size: .95rem; margin: 0; }
+  .mensaje { min-height: 1.2em; font-size: .92rem; margin: 0; }
   .mensaje.error { color: var(--error); }
   .mensaje.ok { color: var(--seguro); }
 
-  .lista { list-style: none; padding: 0; margin: 0; max-height: 560px; overflow: auto; }
-  .lista li {
-    display: flex; justify-content: space-between; align-items: center; gap: .75rem;
-    padding: .6rem 0; border-bottom: 1px solid var(--borde);
-  }
-  .lista .acciones { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: flex-end; }
-  .lista .acciones button { padding: .35rem .6rem; font-size: .9rem; }
-  .lista .meta { font-size: .85rem; color: var(--tinta-suave); }
-  .lista .icono { display: inline-block; margin-right: .3rem; }
-  .vacio { color: var(--tinta-suave); font-style: italic; }
-  .filtros { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .5rem; }
-  .filtros button { padding: .3rem .6rem; font-size: .88rem; }
+  ul.lista { list-style: none; padding: 0; margin: 0; max-height: 520px; overflow: auto; }
+  ul.lista li { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .55rem 0; border-bottom: 1px solid var(--borde); }
+  ul.lista li.seleccionada { background: #EADFC9; }
+  ul.lista .acciones { display: flex; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; }
+  .meta { font-size: .84rem; color: var(--tinta-suave); }
+  .chip { display: inline-block; font-size: .78rem; padding: .1rem .5rem; border-radius: 99px; border: 1px solid var(--borde); margin-left: .3rem; white-space: nowrap; }
+  .chip.borrador { background: #EFE7D6; }
+  .chip.aprobado { background: #DCEBDD; border-color: #A8CDB0; }
+  .chip.publicado { background: var(--seguro); color: #fff; border-color: var(--seguro); }
+  .filtros { display: flex; gap: .35rem; flex-wrap: wrap; margin-bottom: .5rem; }
+  .filtros button { padding: .25rem .55rem; font-size: .86rem; }
   .filtros button.activo { background: var(--tinta); color: var(--papel); }
-  .botones-form { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .vacio { color: var(--tinta-suave); font-style: italic; }
+  .codigo-ejemplo { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem; background: #FFFDF8; border: 1px solid var(--borde); border-radius: 4px; padding: .5rem; max-height: 180px; overflow: auto; white-space: pre; }
 </style>
 </head>
 <body>
 
+<header class="barra" role="navigation" aria-label="Barra de herramientas">
+  <div class="wrap">
+    <span class="titulo">Administrar Mapa de Riesgos Aplao</span>
+    <button type="button" class="activo" data-seccion="informes">Informes</button>
+    <button type="button" data-seccion="elementos">Elementos</button>
+    <a href="index.html">Ver mapa público</a>
+  </div>
+</header>
+
 <div class="wrap">
 
-  <!-- ====== ACCESO (solo si falla el ingreso automático) ====== -->
+  <!-- Acceso fallido -->
   <section id="vista-login" class="tarjeta oculto" style="max-width:420px;margin:3rem auto">
     <h1>Administrar mapa</h1>
     <p class="aviso">No se pudo entrar automáticamente. Revisa que el acceso anónimo esté activado en Firebase.</p>
     <p class="mensaje error" id="msg-login" role="status"></p>
   </section>
 
-  <!-- ====== PANEL ====== -->
-  <section id="vista-admin" class="oculto">
-    <div class="cabecera">
-      <div>
-        <h1>Administrar Mapa de Riesgos Aplao</h1>
-        <p class="aviso" style="margin:0">Agrega, edita y da formato a los elementos del mapa público.</p>
+  <div id="vista-admin" class="oculto">
+
+    <!-- Mapa compartido -->
+    <section class="tarjeta" style="margin-bottom:1rem" aria-label="Mapa de trabajo">
+      <div id="mapa-admin" role="region" aria-label="Mapa de trabajo"></div>
+      <p class="aviso" id="ayuda-mapa" style="margin:0">Haz clic en el mapa para ubicar el elemento que estás editando.</p>
+    </section>
+
+    <!-- ===================== INFORMES ===================== -->
+    <section id="seccion-informes" aria-labelledby="t-informes">
+      <div class="rejilla">
+        <section class="tarjeta" aria-labelledby="t-importar">
+          <h2 id="t-importar">Importar informe</h2>
+          <p class="aviso">Pega aquí el JSON del informe analizado. Las fichas entran como <strong>borrador</strong> y no se muestran en el mapa público hasta que las apruebes y publiques.</p>
+          <details>
+            <summary style="cursor:pointer;font-weight:600">Ver formato esperado</summary>
+            <pre class="codigo-ejemplo">{
+  "codigo": "A6876",
+  "titulo": "Evaluación de peligros geológicos en Aplao, Casquina y Caspani",
+  "entidad": "INGEMMET",
+  "fecha": "Abril 2019",
+  "fuente": "INGEMMET, Informe Técnico A6876, abril 2019",
+  "fichas": [
+    {
+      "nombre": "Quebrada Aplao",
+      "tipo": "quebrada",
+      "forma": "linea",
+      "nivel": "muy alto",
+      "pts": [{"lat": -16.0700, "lng": -72.4900}, {"lat": -16.0740, "lng": -72.4930}],
+      "descripcion": "Flujo de detritos del 7 de febrero de 2019.",
+      "danos": "18 viviendas afectadas, una persona fallecida.",
+      "recomendaciones": ["Reubicar viviendas de la calle Bolognesi"],
+      "pagina": "25"
+    }
+  ]
+}
+
+tipo: zona_segura | peligro | ruta | quebrada | otro
+forma: punto | zona | linea
+nivel: muy alto | alto | medio | bajo (opcional)</pre>
+          </details>
+          <label>JSON del informe
+            <textarea id="json-informe" rows="8" placeholder='Pega aquí el JSON'></textarea>
+          </label>
+          <div class="botones">
+            <button type="button" id="btn-importar">Importar como borrador</button>
+          </div>
+          <p class="mensaje" id="msg-importar" role="status"></p>
+        </section>
+
+        <section class="tarjeta" aria-labelledby="t-lista-informes">
+          <h2 id="t-lista-informes">Informes cargados</h2>
+          <p class="aviso">Elige un informe para revisar sus fichas.</p>
+          <ul class="lista" id="lista-informes"></ul>
+          <p class="vacio oculto" id="informes-vacio">Todavía no hay informes importados.</p>
+        </section>
       </div>
-      <a class="enlace" href="index.html">Ver mapa público</a>
-    </div>
 
-    <div class="rejilla">
-      <!-- FORMULARIO -->
-      <section class="tarjeta" aria-labelledby="t-nuevo">
-        <h2 id="t-nuevo">Agregar o editar elemento</h2>
-        <p class="aviso">Haz clic en el mapa para ubicar el elemento. En rutas y quebradas, haz clic en cada punto del recorrido.</p>
-        <div id="mapa-admin" role="region" aria-label="Mapa para ubicar el elemento"></div>
-
-        <form id="form-nuevo" autocomplete="off">
-          <label>Plantilla (opcional)
-            <select id="f-plantilla">
-              <option value="">Elegir una plantilla…</option>
-              <option value="punto_encuentro">Punto de encuentro</option>
-              <option value="puente">Puente o cruce</option>
-              <option value="posta">Posta de salud</option>
-              <option value="bomberos">Bomberos</option>
-              <option value="policia">Policía</option>
-              <option value="municipio">Municipalidad</option>
-              <option value="albergue">Albergue o acopio</option>
-              <option value="agua">Agua o grifo</option>
-              <option value="ruta">Ruta de evacuación</option>
-              <option value="quebrada">Quebrada</option>
-              <option value="peligro">Zona de peligro</option>
-              <option value="zona_segura">Zona segura</option>
-            </select>
-          </label>
-
-          <div class="fila">
-            <label>Tipo
-              <select id="f-tipo">
-                <option value="zona_segura">Zona segura</option>
-                <option value="peligro">Zona de peligro</option>
-                <option value="ruta">Ruta de evacuación</option>
-                <option value="quebrada">Quebrada</option>
-                <option value="otro">Otro elemento</option>
-              </select>
-            </label>
-            <label>Forma
-              <select id="f-forma">
-                <option value="punto">Punto</option>
-                <option value="zona">Zona (círculo)</option>
-                <option value="linea">Línea (recorrido)</option>
-              </select>
-            </label>
-          </div>
-
-          <label id="grupo-subtipo" class="oculto">Clase de peligro
-            <select id="f-subtipo">
-              <option value="general">General</option>
-              <option value="huaico">Huaico</option>
-              <option value="inundacion">Inundación</option>
-              <option value="incendio">Incendio</option>
-              <option value="sismo">Suelo blando / sismo</option>
-            </select>
-          </label>
-
-          <label>Categoría (aparece en la leyenda)
-            <input type="text" id="f-categoria" maxlength="40" placeholder="Ej. Punto de encuentro" required>
-          </label>
-
-          <label>Nombre del elemento
-            <input type="text" id="f-nombre" maxlength="80" required>
-          </label>
-
-          <label>Descripción (opcional)
-            <textarea id="f-descripcion" maxlength="300" placeholder="Ej. Capacidad, horario, recomendaciones"></textarea>
-          </label>
-
-          <!-- Símbolo, representación y color -->
-          <div class="fila">
-            <label id="grupo-simbolo">Símbolo
-              <select id="f-simbolo">
-                <option value="">Sin símbolo</option>
-                <option value="🏫">🏫 Colegio o punto de encuentro</option>
-                <option value="🌉">🌉 Puente o cruce</option>
-                <option value="🏥">🏥 Posta de salud</option>
-                <option value="🚒">🚒 Bomberos</option>
-                <option value="👮">👮 Policía</option>
-                <option value="🏛️">🏛️ Municipalidad</option>
-                <option value="⛺">⛺ Albergue o acopio</option>
-                <option value="🚰">🚰 Agua o grifo</option>
-                <option value="⚠️">⚠️ Advertencia</option>
-                <option value="🪨">🪨 Caída de rocas</option>
-                <option value="💧">💧 Quebrada o agua</option>
-                <option value="🏃">🏃 Ruta de evacuación</option>
-                <option value="📍">📍 General</option>
-              </select>
-            </label>
-            <label>Representación
-              <select id="f-representacion"></select>
-            </label>
-          </div>
-
-          <label>Color
-            <input type="color" id="f-color" value="#2E7D4F">
-          </label>
-
-          <div class="leyenda-vista" id="vista-leyenda" aria-live="polite"></div>
-
-          <!-- Coordenadas (punto o zona) -->
-          <div id="grupo-coords" class="fila">
-            <label>Latitud
-              <input type="number" id="f-lat" step="0.00001">
-            </label>
-            <label>Longitud
-              <input type="number" id="f-lng" step="0.00001">
-            </label>
-          </div>
-
-          <!-- Radio (zona) -->
-          <label id="grupo-radio">Radio en metros (20 a 1000)
-            <input type="number" id="f-radio" min="20" max="1000" value="120">
-          </label>
-
-          <!-- Puntos (línea) -->
-          <div id="grupo-puntos" class="bloque oculto">
-            <span>Puntos del recorrido: <strong id="contador-puntos">0</strong> (mínimo 2)</span>
-            <div class="botones-form">
-              <button type="button" class="secundario" id="btn-deshacer">Quitar último punto</button>
-              <button type="button" class="secundario" id="btn-limpiar">Borrar todos</button>
+      <div class="rejilla ancha" style="margin-top:1rem">
+        <section class="tarjeta" aria-labelledby="t-fichas">
+          <h2 id="t-fichas">Fichas del informe</h2>
+          <div id="detalle-informe" class="oculto">
+            <h3 id="inf-titulo"></h3>
+            <p class="meta" id="inf-meta"></p>
+            <div class="filtros" role="group" aria-label="Filtrar fichas por estado">
+              <button type="button" class="secundario activo" data-estado="todas">Todas</button>
+              <button type="button" class="secundario" data-estado="borrador">Borrador</button>
+              <button type="button" class="secundario" data-estado="aprobado">Aprobadas</button>
+              <button type="button" class="secundario" data-estado="publicado">Publicadas</button>
+            </div>
+            <ul class="lista" id="lista-fichas"></ul>
+            <div class="botones" style="margin-top:.6rem">
+              <button type="button" class="peligro pequeno" id="btn-eliminar-informe">Eliminar informe</button>
             </div>
           </div>
+          <p class="vacio" id="sin-informe">Selecciona un informe para ver sus fichas.</p>
+        </section>
 
-          <div class="botones-form">
-            <button type="submit" id="btn-guardar">Guardar en el mapa</button>
-            <button type="button" class="secundario oculto" id="btn-cancelar">Cancelar edición</button>
+        <section class="tarjeta" aria-labelledby="t-editor" id="editor-ficha-caja">
+          <h2 id="t-editor">Revisar ficha</h2>
+          <p class="vacio" id="sin-ficha">Selecciona una ficha para revisarla.</p>
+          <form id="form-ficha" class="oculto" autocomplete="off">
+            <div class="fila">
+              <label>Nombre
+                <input type="text" id="ff-nombre" maxlength="100" required>
+              </label>
+              <label>Nivel de peligro
+                <select id="ff-nivel">
+                  <option value="">Sin nivel</option>
+                  <option value="muy alto">Muy alto</option>
+                  <option value="alto">Alto</option>
+                  <option value="medio">Medio</option>
+                  <option value="bajo">Bajo</option>
+                </select>
+              </label>
+            </div>
+            <div class="fila">
+              <label>Tipo
+                <select id="ff-tipo">
+                  <option value="zona_segura">Zona segura</option>
+                  <option value="peligro">Zona de peligro</option>
+                  <option value="ruta">Ruta de evacuación</option>
+                  <option value="quebrada">Quebrada</option>
+                  <option value="otro">Otro elemento</option>
+                </select>
+              </label>
+              <label>Forma
+                <select id="ff-forma">
+                  <option value="punto">Punto</option>
+                  <option value="zona">Zona (círculo)</option>
+                  <option value="linea">Línea</option>
+                </select>
+              </label>
+            </div>
+            <div class="fila">
+              <label>Latitud
+                <input type="number" id="ff-lat" step="0.00001">
+              </label>
+              <label>Longitud
+                <input type="number" id="ff-lng" step="0.00001">
+              </label>
+            </div>
+            <p class="aviso" id="ff-puntos-aviso"></p>
+            <label>Descripción
+              <textarea id="ff-descripcion" rows="3"></textarea>
+            </label>
+            <label>Daños registrados
+              <textarea id="ff-danos" rows="2"></textarea>
+            </label>
+            <label>Recomendaciones (una por línea)
+              <textarea id="ff-recomendaciones" rows="4"></textarea>
+            </label>
+            <div class="fila">
+              <label>Página del informe
+                <input type="text" id="ff-pagina">
+              </label>
+              <label>Color
+                <input type="color" id="ff-color" value="#B3261E">
+              </label>
+            </div>
+            <div class="vista-leyenda" id="ff-vista"></div>
+            <div class="botones">
+              <button type="button" class="secundario" id="btn-guardar-ficha">Guardar cambios</button>
+              <button type="button" class="ok" id="btn-aprobar-ficha">Aprobar</button>
+              <button type="button" id="btn-publicar-ficha">Publicar en el mapa</button>
+              <button type="button" class="peligro" id="btn-quitar-ficha">Quitar del mapa</button>
+            </div>
+            <p class="mensaje" id="msg-ficha" role="status"></p>
+          </form>
+        </section>
+      </div>
+    </section>
+
+    <!-- ===================== ELEMENTOS ===================== -->
+    <section id="seccion-elementos" class="oculto" aria-labelledby="t-elementos">
+      <div class="rejilla">
+        <section class="tarjeta" aria-labelledby="t-nuevo">
+          <h2 id="t-nuevo">Agregar o editar elemento</h2>
+          <form id="form-nuevo" autocomplete="off">
+            <label>Plantilla (opcional)
+              <select id="f-plantilla">
+                <option value="">Elegir una plantilla…</option>
+                <option value="punto_encuentro">Punto de encuentro</option>
+                <option value="puente">Puente o cruce</option>
+                <option value="posta">Posta de salud</option>
+                <option value="bomberos">Bomberos</option>
+                <option value="policia">Policía</option>
+                <option value="municipio">Municipalidad</option>
+                <option value="albergue">Albergue o acopio</option>
+                <option value="agua">Agua o grifo</option>
+                <option value="ruta">Ruta de evacuación</option>
+                <option value="quebrada">Quebrada</option>
+                <option value="peligro">Zona de peligro</option>
+                <option value="zona_segura">Zona segura</option>
+              </select>
+            </label>
+            <div class="fila">
+              <label>Tipo
+                <select id="f-tipo">
+                  <option value="zona_segura">Zona segura</option>
+                  <option value="peligro">Zona de peligro</option>
+                  <option value="ruta">Ruta de evacuación</option>
+                  <option value="quebrada">Quebrada</option>
+                  <option value="otro">Otro elemento</option>
+                </select>
+              </label>
+              <label>Forma
+                <select id="f-forma">
+                  <option value="punto">Punto</option>
+                  <option value="zona">Zona (círculo)</option>
+                  <option value="linea">Línea (recorrido)</option>
+                </select>
+              </label>
+            </div>
+            <label id="grupo-subtipo" class="oculto">Clase de peligro
+              <select id="f-subtipo">
+                <option value="general">General</option>
+                <option value="huaico">Huaico</option>
+                <option value="inundacion">Inundación</option>
+                <option value="incendio">Incendio</option>
+                <option value="sismo">Suelo blando / sismo</option>
+              </select>
+            </label>
+            <label>Categoría (aparece en la leyenda)
+              <input type="text" id="f-categoria" maxlength="40" placeholder="Ej. Punto de encuentro" required>
+            </label>
+            <label>Nombre del elemento
+              <input type="text" id="f-nombre" maxlength="80" required>
+            </label>
+            <label>Descripción (opcional)
+              <textarea id="f-descripcion" maxlength="300"></textarea>
+            </label>
+            <div class="fila">
+              <label id="grupo-simbolo">Símbolo
+                <select id="f-simbolo">
+                  <option value="">Sin símbolo</option>
+                  <option value="🏫">🏫 Colegio o punto de encuentro</option>
+                  <option value="🌉">🌉 Puente o cruce</option>
+                  <option value="🏥">🏥 Posta de salud</option>
+                  <option value="🚒">🚒 Bomberos</option>
+                  <option value="👮">👮 Policía</option>
+                  <option value="🏛️">🏛️ Municipalidad</option>
+                  <option value="⛺">⛺ Albergue o acopio</option>
+                  <option value="🚰">🚰 Agua o grifo</option>
+                  <option value="⚠️">⚠️ Advertencia</option>
+                  <option value="🪨">🪨 Caída de rocas</option>
+                  <option value="💧">💧 Quebrada o agua</option>
+                  <option value="🏃">🏃 Ruta de evacuación</option>
+                  <option value="📍">📍 General</option>
+                </select>
+              </label>
+              <label>Representación
+                <select id="f-representacion"></select>
+              </label>
+            </div>
+            <label>Color
+              <input type="color" id="f-color" value="#2E7D4F">
+            </label>
+            <div class="vista-leyenda" id="vista-leyenda"></div>
+            <div id="grupo-coords" class="fila">
+              <label>Latitud
+                <input type="number" id="f-lat" step="0.00001">
+              </label>
+              <label>Longitud
+                <input type="number" id="f-lng" step="0.00001">
+              </label>
+            </div>
+            <label id="grupo-radio">Radio en metros (20 a 1000)
+              <input type="number" id="f-radio" min="20" max="1000" value="120">
+            </label>
+            <div id="grupo-puntos" class="bloque oculto">
+              <span>Puntos del recorrido: <strong id="contador-puntos">0</strong> (mínimo 2)</span>
+              <div class="botones">
+                <button type="button" class="secundario pequeno" id="btn-deshacer">Quitar último punto</button>
+                <button type="button" class="secundario pequeno" id="btn-limpiar">Borrar todos</button>
+              </div>
+            </div>
+            <div class="botones">
+              <button type="submit" id="btn-guardar">Guardar en el mapa</button>
+              <button type="button" class="secundario oculto" id="btn-cancelar">Cancelar edición</button>
+            </div>
+            <p class="mensaje" id="msg-nuevo" role="status"></p>
+          </form>
+        </section>
+
+        <section class="tarjeta" aria-labelledby="t-lista">
+          <h2 id="t-lista">Elementos publicados</h2>
+          <div class="filtros" role="group" aria-label="Filtrar por tipo">
+            <button type="button" class="secundario activo" data-filtro="todos">Todos</button>
+            <button type="button" class="secundario" data-filtro="zona_segura">Seguras</button>
+            <button type="button" class="secundario" data-filtro="peligro">Peligro</button>
+            <button type="button" class="secundario" data-filtro="ruta">Rutas</button>
+            <button type="button" class="secundario" data-filtro="quebrada">Quebradas</button>
+            <button type="button" class="secundario" data-filtro="otro">Otros</button>
           </div>
-          <p class="mensaje" id="msg-nuevo" role="status"></p>
-        </form>
-      </section>
-
-      <!-- LISTA -->
-      <section class="tarjeta" aria-labelledby="t-lista">
-        <h2 id="t-lista">Elementos publicados</h2>
-        <p class="aviso">Usa "Editar" para cambiar un elemento. Los cambios se ven en el mapa público al recargarlo.</p>
-        <div class="filtros" id="filtros" role="group" aria-label="Filtrar por tipo">
-          <button type="button" class="secundario activo" data-filtro="todos">Todos</button>
-          <button type="button" class="secundario" data-filtro="zona_segura">Seguras</button>
-          <button type="button" class="secundario" data-filtro="peligro">Peligro</button>
-          <button type="button" class="secundario" data-filtro="ruta">Rutas</button>
-          <button type="button" class="secundario" data-filtro="quebrada">Quebradas</button>
-          <button type="button" class="secundario" data-filtro="otro">Otros</button>
-        </div>
-        <ul class="lista" id="lista"></ul>
-        <p class="vacio oculto" id="lista-vacia">Todavía no hay elementos en esta categoría.</p>
-      </section>
-    </div>
-  </section>
+          <ul class="lista" id="lista"></ul>
+          <p class="vacio oculto" id="lista-vacia">No hay elementos en esta categoría.</p>
+        </section>
+      </div>
+    </section>
+  </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import {
-    getAuth, signInAnonymously, onAuthStateChanged
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import {
     getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -291,222 +419,193 @@
     messagingSenderId: "514865875799",
     appId: "1:514865875799:web:4f8eaa584e6fecf5498c12"
   };
-
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getFirestore(app);
-  const COLECCION = "elementos_mapa";
+  const COL_ELEMENTOS = "elementos_mapa";
+  const COL_INFORMES = "informes";
 
-  /* ====== CONFIGURACIÓN DE TIPOS Y PLANTILLAS ====== */
-  const ETIQUETA_TIPO = {
-    zona_segura: "Zona segura",
-    peligro: "Zona de peligro",
-    ruta: "Ruta de evacuación",
-    quebrada: "Quebrada",
-    otro: "Otro elemento"
-  };
-
-  const FORMA_POR_DEFECTO = {
-    zona_segura: "zona", peligro: "zona", ruta: "linea", quebrada: "linea", otro: "punto"
-  };
-
-  const COLOR_PELIGRO = {
-    general: "#B3261E", huaico: "#B3261E", inundacion: "#1F5F8B", incendio: "#D9731A", sismo: "#6B4C9A"
-  };
-
-  const ETIQUETA_PELIGRO = {
-    general: "General", huaico: "Huaico", inundacion: "Inundación",
-    incendio: "Incendio", sismo: "Suelo blando / sismo"
-  };
-
+  /* ====== CONSTANTES ====== */
+  const $ = id => document.getElementById(id);
+  const TIPOS_VALIDOS = ["zona_segura", "peligro", "ruta", "quebrada", "otro"];
+  const FORMAS_VALIDAS = ["punto", "zona", "linea"];
+  const ETIQUETA_TIPO = { zona_segura: "Zona segura", peligro: "Zona de peligro", ruta: "Ruta de evacuación", quebrada: "Quebrada", otro: "Otro elemento" };
+  const FORMA_POR_DEFECTO = { zona_segura: "zona", peligro: "zona", ruta: "linea", quebrada: "linea", otro: "punto" };
+  const COLOR_NIVEL = { "muy alto": "#B3261E", "alto": "#D9731A", "medio": "#C9A227", "bajo": "#2E7D4F" };
+  const COLOR_PELIGRO = { general: "#B3261E", huaico: "#B3261E", inundacion: "#1F5F8B", incendio: "#D9731A", sismo: "#6B4C9A" };
+  const ETIQUETA_PELIGRO = { general: "General", huaico: "Huaico", inundacion: "Inundación", incendio: "Incendio", sismo: "Suelo blando / sismo" };
   const REPRESENTACIONES = {
     punto: [["icono", "Icono con símbolo"], ["circulo", "Círculo de color"]],
-    zona:  [["relleno", "Área con relleno"]],
+    zona: [["relleno", "Área con relleno"]],
     linea: [["solida", "Línea continua"], ["punteada", "Línea punteada"]]
   };
-
   const PLANTILLAS = {
     punto_encuentro: { tipo: "zona_segura", forma: "punto", categoria: "Punto de encuentro", simbolo: "🏫", representacion: "icono", color: "#2E7D4F" },
-    puente:          { tipo: "otro", forma: "punto", categoria: "Puente o cruce", simbolo: "🌉", representacion: "icono", color: "#6B5D52" },
-    posta:           { tipo: "otro", forma: "punto", categoria: "Posta de salud", simbolo: "🏥", representacion: "icono", color: "#C2185B" },
-    bomberos:        { tipo: "otro", forma: "punto", categoria: "Bomberos", simbolo: "🚒", representacion: "icono", color: "#D9731A" },
-    policia:         { tipo: "otro", forma: "punto", categoria: "Policía", simbolo: "👮", representacion: "icono", color: "#1F5F8B" },
-    municipio:       { tipo: "otro", forma: "punto", categoria: "Municipalidad", simbolo: "🏛️", representacion: "icono", color: "#6B4C9A" },
-    albergue:        { tipo: "otro", forma: "punto", categoria: "Albergue o acopio", simbolo: "⛺", representacion: "icono", color: "#8D6E63" },
-    agua:            { tipo: "otro", forma: "punto", categoria: "Agua o grifo", simbolo: "🚰", representacion: "icono", color: "#0288D1" },
-    ruta:            { tipo: "ruta", forma: "linea", categoria: "Ruta de evacuación", simbolo: "🏃", representacion: "punteada", color: "#2A211B" },
-    quebrada:        { tipo: "quebrada", forma: "linea", categoria: "Quebrada", simbolo: "💧", representacion: "solida", color: "#1F5F8B" },
-    peligro:         { tipo: "peligro", forma: "zona", categoria: "Zona de peligro", subtipo: "huaico", simbolo: "⚠️", representacion: "relleno", color: "#B3261E" },
-    zona_segura:     { tipo: "zona_segura", forma: "zona", categoria: "Zona segura", simbolo: "", representacion: "relleno", color: "#2E7D4F" }
+    puente: { tipo: "otro", forma: "punto", categoria: "Puente o cruce", simbolo: "🌉", representacion: "icono", color: "#6B5D52" },
+    posta: { tipo: "otro", forma: "punto", categoria: "Posta de salud", simbolo: "🏥", representacion: "icono", color: "#C2185B" },
+    bomberos: { tipo: "otro", forma: "punto", categoria: "Bomberos", simbolo: "🚒", representacion: "icono", color: "#D9731A" },
+    policia: { tipo: "otro", forma: "punto", categoria: "Policía", simbolo: "👮", representacion: "icono", color: "#1F5F8B" },
+    municipio: { tipo: "otro", forma: "punto", categoria: "Municipalidad", simbolo: "🏛️", representacion: "icono", color: "#6B4C9A" },
+    albergue: { tipo: "otro", forma: "punto", categoria: "Albergue o acopio", simbolo: "⛺", representacion: "icono", color: "#8D6E63" },
+    agua: { tipo: "otro", forma: "punto", categoria: "Agua o grifo", simbolo: "🚰", representacion: "icono", color: "#0288D1" },
+    ruta: { tipo: "ruta", forma: "linea", categoria: "Ruta de evacuación", simbolo: "🏃", representacion: "punteada", color: "#2A211B" },
+    quebrada: { tipo: "quebrada", forma: "linea", categoria: "Quebrada", simbolo: "💧", representacion: "solida", color: "#1F5F8B" },
+    peligro: { tipo: "peligro", forma: "zona", categoria: "Zona de peligro", subtipo: "huaico", simbolo: "⚠️", representacion: "relleno", color: "#B3261E" },
+    zona_segura: { tipo: "zona_segura", forma: "zona", categoria: "Zona segura", simbolo: "", representacion: "relleno", color: "#2E7D4F" }
   };
 
-  /* ====== REFERENCIAS ====== */
-  const $ = id => document.getElementById(id);
-
-  /* ====== MAPA PARA UBICAR ====== */
+  /* ====== MAPA COMPARTIDO ====== */
   const mapa = L.map("mapa-admin", { maxZoom: 19 }).setView([-16.0747, -72.4939], 15);
   L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-    maxZoom: 19,
-    maxNativeZoom: 17,
+    maxZoom: 19, maxNativeZoom: 17,
     attribution: 'Imágenes &copy; Esri, Maxar, Earthstar Geographics y colaboradores de la comunidad GIS'
   }).addTo(mapa);
 
   const capaVista = L.layerGroup().addTo(mapa);
-  let puntos = [];        // para líneas: [{lat, lng}, ...]
-  let editandoId = null;  // id del elemento que se está editando
+  let seccionActual = "informes";
+  let puntos = [];          // líneas en la sección Elementos
+  let editandoId = null;    // elemento en edición
+  let informesActuales = [];
+  let elementosActuales = [];
+  let informeSel = null;    // id del informe seleccionado
+  let fichaSel = null;      // índice de la ficha seleccionada
+  let fichaBuffer = null;   // copia editable de la ficha seleccionada
+  let filtroEstado = "todas";
+  let filtroTipo = "todos";
 
   mapa.on("click", e => {
     const { lat, lng } = e.latlng;
-    if ($("f-forma").value === "linea") {
-      puntos.push({ lat, lng });
-    } else {
-      $("f-lat").value = lat.toFixed(5);
-      $("f-lng").value = lng.toFixed(5);
+    if (seccionActual === "elementos") {
+      if ($("f-forma").value === "linea") puntos.push({ lat, lng });
+      else { $("f-lat").value = lat.toFixed(5); $("f-lng").value = lng.toFixed(5); }
+      actualizarContador();
+      refrescarVistaElemento();
+    } else if (fichaBuffer) {
+      if (fichaBuffer.forma === "linea") {
+        $("ff-puntos-aviso").textContent = "Las líneas se ubican desde los puntos del JSON. Para moverlas, edítalas como elemento nuevo.";
+      } else {
+        fichaBuffer.lat = Number(lat.toFixed(5));
+        fichaBuffer.lng = Number(lng.toFixed(5));
+        $("ff-lat").value = fichaBuffer.lat;
+        $("ff-lng").value = fichaBuffer.lng;
+        dibujarFichaBuffer();
+      }
     }
-    actualizarContador();
-    refrescarVista();
   });
 
-  /* ====== ESTILO DEL ELEMENTO ====== */
-  function simboloActual() { return $("f-simbolo").value; }
-  function colorActual() { return $("f-color").value; }
-
-  function poblarRepresentacion(forma, valorDeseado) {
-    const select = $("f-representacion");
-    const opciones = REPRESENTACIONES[forma] || [];
-    select.textContent = "";
-    opciones.forEach(([valor, texto]) => {
-      const op = document.createElement("option");
-      op.value = valor;
-      op.textContent = texto;
-      select.appendChild(op);
-    });
-    const existe = opciones.some(([v]) => v === valorDeseado);
-    select.value = existe ? valorDeseado : (opciones[0] ? opciones[0][0] : "");
+  function coordenadasValidas(lat, lng) {
+    return Number.isFinite(lat) && Number.isFinite(lng) && lat >= -18 && lat <= -14 && lng >= -74 && lng <= -71;
   }
 
-  function mostrar(id, visible) { $(id).classList.toggle("oculto", !visible); }
+  /* ====== NAVEGACIÓN ====== */
+  document.querySelectorAll("[data-seccion]").forEach(b => {
+    b.addEventListener("click", () => cambiarSeccion(b.dataset.seccion));
+  });
+  function cambiarSeccion(s) {
+    seccionActual = s;
+    document.querySelectorAll("[data-seccion]").forEach(b => b.classList.toggle("activo", b.dataset.seccion === s));
+    $("seccion-informes").classList.toggle("oculto", s !== "informes");
+    $("seccion-elementos").classList.toggle("oculto", s !== "elementos");
+    $("ayuda-mapa").textContent = s === "informes"
+      ? "Selecciona una ficha y haz clic en el mapa para ubicarla (si es punto o zona)."
+      : "Haz clic en el mapa para ubicar el elemento que estás editando.";
+    if (s === "informes") dibujarFichaBuffer(); else refrescarVistaElemento();
+  }
 
-  function actualizarFormulario() {
+  /* ====== ESTILOS DE ELEMENTOS ====== */
+  function formaElemento() { return $("f-forma").value; }
+  function colorElemento() { return $("f-color").value; }
+  function simboloElemento() { return $("f-simbolo").value; }
+
+  function poblarRepresentacion(forma, valor) {
+    const sel = $("f-representacion");
+    const ops = REPRESENTACIONES[forma] || [];
+    sel.textContent = "";
+    ops.forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; sel.appendChild(o); });
+    const existe = ops.some(([v]) => v === valor);
+    sel.value = existe ? valor : (ops[0] ? ops[0][0] : "");
+  }
+
+  function mostrarEl(id, visible) { $(id).classList.toggle("oculto", !visible); }
+
+  function actualizarFormularioElemento() {
     const tipo = $("f-tipo").value;
-    const forma = $("f-forma").value;
-
-    mostrar("grupo-subtipo", tipo === "peligro");
-    mostrar("grupo-simbolo", forma === "punto");
-    mostrar("grupo-coords", forma !== "linea");
-    mostrar("grupo-radio", forma === "zona");
-    mostrar("grupo-puntos", forma === "linea");
-
-    const repActual = $("f-representacion").value;
-    poblarRepresentacion(forma, repActual);
-
+    const forma = formaElemento();
+    mostrarEl("grupo-subtipo", tipo === "peligro");
+    mostrarEl("grupo-simbolo", forma === "punto");
+    mostrarEl("grupo-coords", forma !== "linea");
+    mostrarEl("grupo-radio", forma === "zona");
+    mostrarEl("grupo-puntos", forma === "linea");
+    poblarRepresentacion(forma, $("f-representacion").value);
     actualizarVistaLeyenda();
-    refrescarVista();
+    refrescarVistaElemento();
   }
 
   function actualizarVistaLeyenda() {
     const cont = $("vista-leyenda");
     cont.textContent = "";
-    const forma = $("f-forma").value;
-    const color = colorActual();
-    const simbolo = simboloActual();
+    const forma = formaElemento();
+    const color = colorElemento();
     const rep = $("f-representacion").value;
-
-    const etiqueta = $("f-categoria").value.trim() || "Sin categoría";
-
+    const simbolo = simboloElemento();
+    const muestra = document.createElement("span");
     if (forma === "linea") {
-      const linea = document.createElement("span");
-      linea.className = "muestra-linea";
-      linea.style.borderTopColor = color;
-      linea.style.borderTopStyle = rep === "punteada" ? "dashed" : "solid";
-      cont.appendChild(linea);
-    } else if (forma === "zona") {
-      const zona = document.createElement("span");
-      zona.className = "muestra-simbolo";
-      zona.style.background = color;
-      zona.style.opacity = ".55";
-      cont.appendChild(zona);
-    } else if (rep === "icono" && simbolo) {
-      const s = document.createElement("span");
-      s.className = "muestra-simbolo";
-      s.style.background = color;
-      s.textContent = simbolo;
-      cont.appendChild(s);
+      muestra.className = "muestra-linea";
+      muestra.style.borderTopColor = color;
+      muestra.style.borderTopStyle = rep === "punteada" ? "dashed" : "solid";
     } else {
-      const s = document.createElement("span");
-      s.className = "muestra-simbolo";
-      s.style.background = color;
-      cont.appendChild(s);
+      muestra.className = "muestra";
+      muestra.style.background = color;
+      if (forma === "zona") muestra.style.opacity = ".55";
+      if (forma === "punto" && rep === "icono" && simbolo) muestra.textContent = simbolo;
     }
-
-    const texto = document.createElement("span");
-    texto.textContent = "Así aparecerá en la leyenda: " + etiqueta;
-    cont.appendChild(texto);
+    cont.appendChild(muestra);
+    const t = document.createElement("span");
+    t.textContent = "Así aparecerá en la leyenda: " + ($("f-categoria").value.trim() || "Sin categoría");
+    cont.appendChild(t);
   }
 
   function actualizarContador() { $("contador-puntos").textContent = puntos.length; }
 
-  function coordenadasValidas(lat, lng) {
-    return Number.isFinite(lat) && Number.isFinite(lng) &&
-           lat >= -18 && lat <= -14 && lng >= -74 && lng <= -71;
-  }
-
-  /* Dibuja en el mapa lo que se está preparando */
-  function refrescarVista() {
-    capaVista.clearLayers();
-    const forma = $("f-forma").value;
-    const color = colorActual();
-    const rep = $("f-representacion").value;
-
-    if (forma === "linea") {
-      if (puntos.length) {
-        L.polyline(puntos.map(p => [p.lat, p.lng]), {
-          color, weight: 4, dashArray: rep === "punteada" ? "10 7" : null
-        }).addTo(capaVista);
-        puntos.forEach(p => L.circleMarker([p.lat, p.lng], {
-          radius: 4, color: "#FFFFFF", weight: 1.5, fillColor: color, fillOpacity: 1
-        }).addTo(capaVista));
-      }
-      actualizarVistaLeyenda();
-      return;
-    }
-
-    const lat = Number($("f-lat").value);
-    const lng = Number($("f-lng").value);
-    if (coordenadasValidas(lat, lng)) {
-      if (forma === "zona") {
-        const radio = Number($("f-radio").value);
-        if (radio > 0) {
-          L.circle([lat, lng], { radius: radio, color, weight: 2, fillColor: color, fillOpacity: .3, dashArray: "6 5" })
-            .addTo(capaVista);
-        }
-      } else {
-        dibujarPunto(lat, lng, color, rep, simboloActual()).addTo(capaVista);
-      }
-    }
-    actualizarVistaLeyenda();
-  }
-
-  /* Un punto puede ser un icono con símbolo o un círculo de color */
   function dibujarPunto(lat, lng, color, rep, simbolo) {
     if (rep === "icono" && simbolo) {
       const icono = L.divIcon({
         className: "",
         html: '<div style="width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:' + color +
-              ';display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 1px 4px rgba(0,0,0,.4)">' +
-              simbolo + '</div>',
-        iconSize: [34, 34],
-        iconAnchor: [17, 17]
+              ';display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 1px 4px rgba(0,0,0,.4)">' + simbolo + '</div>',
+        iconSize: [34, 34], iconAnchor: [17, 17]
       });
       return L.marker([lat, lng], { icon: icono });
     }
-    return L.circleMarker([lat, lng], {
-      radius: 9, color: "#FFFFFF", weight: 2.5, fillColor: color, fillOpacity: 1
-    });
+    return L.circleMarker([lat, lng], { radius: 9, color: "#FFFFFF", weight: 2.5, fillColor: color, fillOpacity: 1 });
   }
 
-  /* ====== CARGAR VALORES EN EL FORMULARIO ====== */
-  function cargarEnFormulario(v) {
+  function refrescarVistaElemento() {
+    if (seccionActual !== "elementos") return;
+    capaVista.clearLayers();
+    const forma = formaElemento();
+    const color = colorElemento();
+    const rep = $("f-representacion").value;
+    if (forma === "linea") {
+      if (puntos.length) {
+        L.polyline(puntos.map(p => [p.lat, p.lng]), { color, weight: 4, dashArray: rep === "punteada" ? "10 7" : null }).addTo(capaVista);
+        puntos.forEach(p => L.circleMarker([p.lat, p.lng], { radius: 4, color: "#FFF", weight: 1.5, fillColor: color, fillOpacity: 1 }).addTo(capaVista));
+      }
+    } else {
+      const lat = Number($("f-lat").value), lng = Number($("f-lng").value);
+      if (coordenadasValidas(lat, lng)) {
+        if (forma === "zona") {
+          const r = Number($("f-radio").value);
+          if (r > 0) L.circle([lat, lng], { radius: r, color, weight: 2, fillColor: color, fillOpacity: .3, dashArray: "6 5" }).addTo(capaVista);
+        } else {
+          dibujarPunto(lat, lng, color, rep, simboloElemento()).addTo(capaVista);
+        }
+      }
+    }
+    actualizarVistaLeyenda();
+  }
+
+  function cargarEnFormularioElemento(v) {
     $("f-tipo").value = v.tipo || "zona_segura";
     $("f-subtipo").value = v.subtipo || "general";
     $("f-forma").value = v.forma || FORMA_POR_DEFECTO[$("f-tipo").value] || "zona";
@@ -519,276 +618,509 @@
     $("f-lng").value = v.lng ?? "";
     $("f-radio").value = v.r || 120;
     puntos = Array.isArray(v.pts) ? v.pts.map(p => ({ lat: p.lat, lng: p.lng })) : [];
-    actualizarFormulario();
+    actualizarFormularioElemento();
     poblarRepresentacion($("f-forma").value, v.representacion);
     actualizarContador();
-    refrescarVista();
+    refrescarVistaElemento();
   }
 
-  function valoresPorDefecto() {
-    return { tipo: "zona_segura", forma: "zona", categoria: "Zona segura", representacion: "relleno", color: "#2E7D4F" };
-  }
-
-  function reiniciarFormulario() {
+  function reiniciarFormularioElemento() {
     editandoId = null;
-    cargarEnFormulario(valoresPorDefecto());
+    cargarEnFormularioElemento({ tipo: "zona_segura", forma: "zona", categoria: "Zona segura", representacion: "relleno", color: "#2E7D4F" });
     $("f-plantilla").value = "";
     $("btn-guardar").textContent = "Guardar en el mapa";
-    mostrar("btn-cancelar", false);
+    mostrarEl("btn-cancelar", false);
   }
 
-  /* ====== EVENTOS DEL FORMULARIO ====== */
+  ["f-tipo", "f-forma"].forEach(id => $(id).addEventListener("change", () => {
+    if (id === "f-tipo") {
+      const tipo = $("f-tipo").value;
+      $("f-forma").value = FORMA_POR_DEFECTO[tipo];
+      $("f-color").value = tipo === "peligro" ? COLOR_PELIGRO[$("f-subtipo").value] : ({ zona_segura: "#2E7D4F", ruta: "#2A211B", quebrada: "#1F5F8B", otro: "#6B4C9A", peligro: "#B3261E" }[tipo] || "#2E7D4F");
+    }
+    if (id === "f-forma") poblarRepresentacion(formaElemento(), "");
+    actualizarFormularioElemento();
+  }));
+  $("f-subtipo").addEventListener("change", () => { $("f-color").value = COLOR_PELIGRO[$("f-subtipo").value] || "#B3261E"; refrescarVistaElemento(); });
+  ["f-simbolo", "f-representacion", "f-color", "f-radio", "f-lat", "f-lng", "f-categoria"].forEach(id => {
+    $(id).addEventListener("input", refrescarVistaElemento);
+    $(id).addEventListener("change", refrescarVistaElemento);
+  });
+
   $("f-plantilla").addEventListener("change", () => {
     const p = PLANTILLAS[$("f-plantilla").value];
     if (!p) return;
-    const nombre = $("f-nombre").value;
-    const descripcion = $("f-descripcion").value;
-    cargarEnFormulario({ ...p, nombre, descripcion, lat: $("f-lat").value || null, lng: $("f-lng").value || null, r: Number($("f-radio").value) });
+    cargarEnFormularioElemento({ ...p, nombre: $("f-nombre").value, descripcion: $("f-descripcion").value, lat: $("f-lat").value || null, lng: $("f-lng").value || null, r: Number($("f-radio").value) });
   });
 
-  $("f-tipo").addEventListener("change", () => {
-    const tipo = $("f-tipo").value;
-    $("f-forma").value = FORMA_POR_DEFECTO[tipo];
-    $("f-color").value = tipo === "peligro" ? COLOR_PELIGRO[$("f-subtipo").value] : colorDeTipo(tipo);
-    actualizarFormulario();
-  });
+  $("btn-deshacer").addEventListener("click", () => { puntos.pop(); actualizarContador(); refrescarVistaElemento(); });
+  $("btn-limpiar").addEventListener("click", () => { puntos = []; actualizarContador(); refrescarVistaElemento(); });
+  $("btn-cancelar").addEventListener("click", reiniciarFormularioElemento);
 
-  $("f-subtipo").addEventListener("change", () => {
-    $("f-color").value = COLOR_PELIGRO[$("f-subtipo").value] || "#B3261E";
-    refrescarVista();
-  });
-
-  $("f-forma").addEventListener("change", () => {
-    poblarRepresentacion($("f-forma").value, "");
-    actualizarFormulario();
-  });
-
-  ["f-simbolo", "f-representacion", "f-color", "f-radio", "f-lat", "f-lng", "f-categoria"].forEach(id => {
-    $(id).addEventListener("input", refrescarVista);
-    $(id).addEventListener("change", refrescarVista);
-  });
-
-  function colorDeTipo(tipo) {
-    return { zona_segura: "#2E7D4F", ruta: "#2A211B", quebrada: "#1F5F8B", otro: "#6B4C9A", peligro: "#B3261E" }[tipo] || "#2E7D4F";
-  }
-
-  $("btn-deshacer").addEventListener("click", () => { puntos.pop(); actualizarContador(); refrescarVista(); });
-  $("btn-limpiar").addEventListener("click", () => { puntos = []; actualizarContador(); refrescarVista(); });
-  $("btn-cancelar").addEventListener("click", reiniciarFormulario);
-
-  /* ====== GUARDAR (nuevo o edición) ====== */
+  /* ====== GUARDAR ELEMENTO ====== */
   $("form-nuevo").addEventListener("submit", async e => {
     e.preventDefault();
-    const msg = $("msg-nuevo");
-    const btn = $("btn-guardar");
-    const error = texto => { msg.className = "mensaje error"; msg.textContent = texto; };
+    const msg = $("msg-nuevo"); const btn = $("btn-guardar");
+    const error = t => { msg.className = "mensaje error"; msg.textContent = t; };
     msg.className = "mensaje";
-
-    const tipo = $("f-tipo").value;
-    const forma = $("f-forma").value;
-    const categoria = $("f-categoria").value.trim();
-    const nombre = $("f-nombre").value.trim();
-    const descripcion = $("f-descripcion").value.trim();
-
+    const tipo = $("f-tipo").value, forma = formaElemento();
+    const categoria = $("f-categoria").value.trim(), nombre = $("f-nombre").value.trim();
     if (!categoria) return error("Escribe la categoría (aparece en la leyenda).");
     if (!nombre) return error("Escribe el nombre del elemento.");
 
-    const elemento = {
-      tipo,
-      forma,
-      categoria,
-      nombre,
-      descripcion: descripcion || null,
-      color: colorActual(),
-      simbolo: forma === "punto" && simboloActual() ? simboloActual() : null,
+    const el = {
+      tipo, forma, categoria, nombre,
+      descripcion: $("f-descripcion").value.trim() || null,
+      color: colorElemento(),
+      simbolo: forma === "punto" && simboloElemento() ? simboloElemento() : null,
       representacion: $("f-representacion").value || null,
       subtipo: tipo === "peligro" ? $("f-subtipo").value : null
     };
-
     if (forma === "linea") {
-      if (puntos.length < 2) return error("Una línea necesita al menos 2 puntos. Haz clic en el mapa para agregarlos.");
-      elemento.pts = puntos.map(p => ({ lat: p.lat, lng: p.lng }));
-      elemento.lat = null;
-      elemento.lng = null;
-      elemento.r = null;
+      if (puntos.length < 2) return error("Una línea necesita al menos 2 puntos.");
+      el.pts = puntos.map(p => ({ lat: p.lat, lng: p.lng })); el.lat = null; el.lng = null; el.r = null;
     } else {
-      const lat = Number($("f-lat").value);
-      const lng = Number($("f-lng").value);
-      if (!coordenadasValidas(lat, lng)) return error("La posición debe estar en Perú. Haz clic en el mapa o revisa latitud y longitud.");
-      elemento.lat = lat;
-      elemento.lng = lng;
-      elemento.pts = null;
-      elemento.r = null;
+      const lat = Number($("f-lat").value), lng = Number($("f-lng").value);
+      if (!coordenadasValidas(lat, lng)) return error("La posición debe estar en Perú.");
+      el.lat = lat; el.lng = lng; el.pts = null; el.r = null;
       if (forma === "zona") {
-        const radio = Number($("f-radio").value);
-        if (!(radio >= 20 && radio <= 1000)) return error("El radio debe estar entre 20 y 1000 metros.");
-        elemento.r = radio;
+        const r = Number($("f-radio").value);
+        if (!(r >= 20 && r <= 1000)) return error("El radio debe estar entre 20 y 1000 metros.");
+        el.r = r;
       }
     }
-
     btn.disabled = true;
-    msg.textContent = editandoId ? "Guardando cambios…" : "Guardando…";
     try {
       if (editandoId) {
-        await updateDoc(doc(db, COLECCION, editandoId), { ...elemento, actualizado: serverTimestamp() });
-        msg.className = "mensaje ok";
-        msg.textContent = "Cambios guardados.";
+        await updateDoc(doc(db, COL_ELEMENTOS, editandoId), { ...el, actualizado: serverTimestamp() });
+        msg.className = "mensaje ok"; msg.textContent = "Cambios guardados.";
       } else {
-        await addDoc(collection(db, COLECCION), { ...elemento, creado: serverTimestamp() });
-        msg.className = "mensaje ok";
-        msg.textContent = "Elemento guardado.";
+        await addDoc(collection(db, COL_ELEMENTOS), { ...el, creado: serverTimestamp() });
+        msg.className = "mensaje ok"; msg.textContent = "Elemento guardado.";
       }
-      reiniciarFormulario();
+      reiniciarFormularioElemento();
     } catch (err) {
       error("No se pudo guardar. Revisa la conexión o las reglas de Firestore.");
-    } finally {
-      btn.disabled = false;
-    }
+    } finally { btn.disabled = false; }
   });
 
-  /* ====== LISTA EN TIEMPO REAL ====== */
-  let filtroActual = "todos";
-  let elementosActuales = [];
-  let desuscribir = null;
+  /* ====== LISTA DE ELEMENTOS ====== */
+  document.querySelectorAll("[data-filtro]").forEach(b => b.addEventListener("click", () => {
+    filtroTipo = b.dataset.filtro;
+    document.querySelectorAll("[data-filtro]").forEach(x => x.classList.toggle("activo", x === b));
+    renderListaElementos();
+  }));
 
-  document.querySelectorAll("#filtros button").forEach(b => {
-    b.addEventListener("click", () => {
-      filtroActual = b.dataset.filtro;
-      document.querySelectorAll("#filtros button").forEach(x => x.classList.toggle("activo", x === b));
-      renderLista();
-    });
-  });
-
-  function escucharElementos() {
-    if (desuscribir) desuscribir();
-    const consulta = query(collection(db, COLECCION), orderBy("creado", "desc"));
-    desuscribir = onSnapshot(consulta, snap => {
-      elementosActuales = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      renderLista();
-    }, () => {
-      const ul = $("lista");
-      ul.textContent = "";
-      const li = document.createElement("li");
-      li.className = "mensaje error";
-      li.textContent = "No se pudieron leer los datos. Revisa las reglas de Firestore.";
-      ul.appendChild(li);
-    });
-  }
-
-  function etiquetaDe(el) {
+  function etiquetaElemento(el) {
     if (el.tipo === "peligro") return "Peligro · " + (ETIQUETA_PELIGRO[el.subtipo] || "General");
     return el.categoria || ETIQUETA_TIPO[el.tipo] || el.tipo;
   }
-
-  function detalleDe(el) {
+  function detalleElemento(el) {
     if (Array.isArray(el.pts)) return el.pts.length + " puntos";
-    let texto = Number(el.lat).toFixed(5) + ", " + Number(el.lng).toFixed(5);
-    if (el.r) texto += " · radio " + el.r + " m";
-    return texto;
+    let t = Number(el.lat).toFixed(5) + ", " + Number(el.lng).toFixed(5);
+    if (el.r) t += " · radio " + el.r + " m";
+    return t;
   }
 
-  function editar(el) {
+  function editarElemento(el) {
+    cambiarSeccion("elementos");
     editandoId = el.id;
-    cargarEnFormulario({
-      tipo: el.tipo,
-      subtipo: el.subtipo,
-      forma: el.forma || FORMA_POR_DEFECTO[el.tipo],
-      categoria: el.categoria,
-      nombre: el.nombre,
-      descripcion: el.descripcion,
-      simbolo: el.simbolo,
-      representacion: el.representacion,
-      color: el.color,
-      lat: el.lat,
-      lng: el.lng,
-      r: el.r,
-      pts: el.pts
+    cargarEnFormularioElemento({
+      tipo: el.tipo, subtipo: el.subtipo, forma: el.forma || FORMA_POR_DEFECTO[el.tipo], categoria: el.categoria,
+      nombre: el.nombre, descripcion: el.descripcion, simbolo: el.simbolo, representacion: el.representacion,
+      color: el.color, lat: el.lat, lng: el.lng, r: el.r, pts: el.pts
     });
     $("btn-guardar").textContent = "Guardar cambios";
-    mostrar("btn-cancelar", true);
+    mostrarEl("btn-cancelar", true);
     $("msg-nuevo").textContent = "Editando: " + el.nombre;
     $("msg-nuevo").className = "mensaje";
-    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function renderLista() {
-    const ul = $("lista");
-    ul.textContent = "";
-    const visibles = elementosActuales.filter(el => filtroActual === "todos" || el.tipo === filtroActual);
+  function renderListaElementos() {
+    const ul = $("lista"); ul.textContent = "";
+    const visibles = elementosActuales.filter(el => filtroTipo === "todos" || el.tipo === filtroTipo);
     $("lista-vacia").classList.toggle("oculto", visibles.length > 0);
-
     visibles.forEach(el => {
       const li = document.createElement("li");
       const info = document.createElement("div");
-
       const titulo = document.createElement("strong");
-      if (el.simbolo) {
-        const ic = document.createElement("span");
-        ic.className = "icono";
-        ic.textContent = el.simbolo;
-        titulo.appendChild(ic);
-      }
+      if (el.simbolo) titulo.appendChild(document.createTextNode(el.simbolo + " "));
       titulo.appendChild(document.createTextNode(el.nombre));
-
-      const meta = document.createElement("div");
-      meta.className = "meta";
-      meta.textContent = etiquetaDe(el) + " · " + detalleDe(el);
-
-      info.appendChild(titulo);
-      info.appendChild(meta);
-
-      const acciones = document.createElement("div");
-      acciones.className = "acciones";
-
-      const btnEditar = document.createElement("button");
-      btnEditar.type = "button";
-      btnEditar.className = "secundario";
-      btnEditar.textContent = "Editar";
-      btnEditar.addEventListener("click", () => editar(el));
-
-      const btnEliminar = document.createElement("button");
-      btnEliminar.type = "button";
-      btnEliminar.className = "peligro";
-      btnEliminar.textContent = "Eliminar";
-      btnEliminar.addEventListener("click", async () => {
+      if (el.informeId) { const c = document.createElement("span"); c.className = "chip publicado"; c.textContent = "de informe"; titulo.appendChild(c); }
+      const meta = document.createElement("div"); meta.className = "meta";
+      meta.textContent = etiquetaElemento(el) + " · " + detalleElemento(el);
+      info.appendChild(titulo); info.appendChild(meta);
+      const acc = document.createElement("div"); acc.className = "acciones";
+      const bE = document.createElement("button"); bE.type = "button"; bE.className = "secundario pequeno"; bE.textContent = "Editar";
+      bE.addEventListener("click", () => editarElemento(el));
+      const bD = document.createElement("button"); bD.type = "button"; bD.className = "peligro pequeno"; bD.textContent = "Eliminar";
+      bD.addEventListener("click", async () => {
         if (!confirm("¿Eliminar \"" + el.nombre + "\" del mapa?")) return;
-        btnEliminar.disabled = true;
-        try {
-          await deleteDoc(doc(db, COLECCION, el.id));
-          if (editandoId === el.id) reiniciarFormulario();
-        } catch (err) {
-          btnEliminar.disabled = false;
-          alert("No se pudo eliminar. Revisa la conexión o las reglas de Firestore.");
-        }
+        bD.disabled = true;
+        try { await deleteDoc(doc(db, COL_ELEMENTOS, el.id)); if (editandoId === el.id) reiniciarFormularioElemento(); }
+        catch (err) { bD.disabled = false; alert("No se pudo eliminar."); }
       });
-
-      acciones.appendChild(btnEditar);
-      acciones.appendChild(btnEliminar);
-      li.appendChild(info);
-      li.appendChild(acciones);
+      acc.appendChild(bE); acc.appendChild(bD);
+      li.appendChild(info); li.appendChild(acc);
       ul.appendChild(li);
     });
   }
 
-  /* ====== SESIÓN (ingreso automático sin contraseña) ====== */
+  /* ====== INFORMES: LISTA ====== */
+  function renderListaInformes() {
+    const ul = $("lista-informes"); ul.textContent = "";
+    $("informes-vacio").classList.toggle("oculto", informesActuales.length > 0);
+    informesActuales.forEach(inf => {
+      const li = document.createElement("li");
+      if (inf.id === informeSel) li.classList.add("seleccionada");
+      const info = document.createElement("div");
+      const t = document.createElement("strong"); t.textContent = (inf.codigo ? inf.codigo + " · " : "") + (inf.titulo || "Sin título");
+      const m = document.createElement("div"); m.className = "meta";
+      const fichas = inf.fichas || [];
+      const pub = fichas.filter(f => f.estado === "publicado").length;
+      m.textContent = (inf.entidad || "") + " · " + (inf.fecha || "") + " · " + fichas.length + " fichas, " + pub + " publicadas";
+      info.appendChild(t); info.appendChild(m);
+      const b = document.createElement("button"); b.type = "button"; b.className = "secundario pequeno"; b.textContent = "Abrir";
+      b.addEventListener("click", () => seleccionarInforme(inf.id));
+      li.appendChild(info); li.appendChild(b);
+      ul.appendChild(li);
+    });
+  }
+
+  function informeActual() { return informesActuales.find(i => i.id === informeSel) || null; }
+
+  function seleccionarInforme(id) {
+    informeSel = id; fichaSel = null; fichaBuffer = null;
+    const inf = informeActual();
+    $("detalle-informe").classList.toggle("oculto", !inf);
+    $("sin-informe").classList.toggle("oculto", !!inf);
+    if (inf) {
+      $("inf-titulo").textContent = (inf.codigo ? inf.codigo + " · " : "") + (inf.titulo || "");
+      $("inf-meta").textContent = (inf.entidad || "") + " · " + (inf.fecha || "") + (inf.fuente ? " · Fuente: " + inf.fuente : "");
+    }
+    mostrarFormularioFicha(false);
+    renderListaInformes();
+    renderListaFichas();
+    dibujarFichaBuffer();
+  }
+
+  document.querySelectorAll("[data-estado]").forEach(b => b.addEventListener("click", () => {
+    filtroEstado = b.dataset.estado;
+    document.querySelectorAll("[data-estado]").forEach(x => x.classList.toggle("activo", x === b));
+    renderListaFichas();
+  }));
+
+  /* ====== INFORMES: FICHAS ====== */
+  function renderListaFichas() {
+    const ul = $("lista-fichas"); ul.textContent = "";
+    const inf = informeActual(); if (!inf) return;
+    (inf.fichas || []).forEach((f, idx) => {
+      if (filtroEstado !== "todas" && f.estado !== filtroEstado) return;
+      const li = document.createElement("li");
+      if (idx === fichaSel) li.classList.add("seleccionada");
+      const info = document.createElement("div");
+      const t = document.createElement("strong"); t.textContent = f.nombre;
+      const chip = document.createElement("span"); chip.className = "chip " + (f.estado || "borrador"); chip.textContent = f.estado || "borrador";
+      t.appendChild(chip);
+      const m = document.createElement("div"); m.className = "meta";
+      m.textContent = ETIQUETA_TIPO[f.tipo] || f.tipo;
+      if (f.nivel) m.textContent += " · nivel " + f.nivel;
+      if (f.pagina) m.textContent += " · pág. " + f.pagina;
+      if (!tieneUbicacion(f)) m.textContent += " · sin ubicar";
+      info.appendChild(t); info.appendChild(m);
+      const b = document.createElement("button"); b.type = "button"; b.className = "secundario pequeno"; b.textContent = "Revisar";
+      b.addEventListener("click", () => seleccionarFicha(idx));
+      li.appendChild(info); li.appendChild(b);
+      ul.appendChild(li);
+    });
+  }
+
+  function tieneUbicacion(f) {
+    if (f.forma === "linea") return Array.isArray(f.pts) && f.pts.length >= 2;
+    return coordenadasValidas(Number(f.lat), Number(f.lng));
+  }
+
+  function mostrarFormularioFicha(visible) {
+    $("form-ficha").classList.toggle("oculto", !visible);
+    $("sin-ficha").classList.toggle("oculto", visible);
+  }
+
+  function seleccionarFicha(idx) {
+    const inf = informeActual(); if (!inf) return;
+    fichaSel = idx;
+    const f = inf.fichas[idx];
+    fichaBuffer = JSON.parse(JSON.stringify(f));
+    $("ff-nombre").value = f.nombre || "";
+    $("ff-nivel").value = f.nivel || "";
+    $("ff-tipo").value = f.tipo || "otro";
+    $("ff-forma").value = f.forma || FORMA_POR_DEFECTO[f.tipo] || "punto";
+    $("ff-lat").value = f.lat ?? "";
+    $("ff-lng").value = f.lng ?? "";
+    $("ff-descripcion").value = f.descripcion || "";
+    $("ff-danos").value = f.danos || "";
+    $("ff-recomendaciones").value = (f.recomendaciones || []).join("\n");
+    $("ff-pagina").value = f.pagina || "";
+    $("ff-color").value = f.color || COLOR_NIVEL[f.nivel] || "#B3261E";
+    const linea = f.forma === "linea";
+    $("ff-lat").disabled = linea; $("ff-lng").disabled = linea;
+    $("ff-puntos-aviso").textContent = linea
+      ? (Array.isArray(f.pts) ? "Línea con " + f.pts.length + " puntos del informe." : "Línea sin puntos.")
+      : "Haz clic en el mapa para ubicar esta ficha.";
+    mostrarFormularioFicha(true);
+    $("msg-ficha").textContent = "";
+    $("msg-ficha").className = "mensaje";
+    renderListaFichas();
+    actualizarVistaFicha();
+    dibujarFichaBuffer();
+    if (tieneUbicacion(f) && !linea) mapa.setView([f.lat, f.lng], Math.max(mapa.getZoom(), 15));
+    else if (linea && f.pts && f.pts.length) mapa.fitBounds(f.pts.map(p => [p.lat, p.lng]), { maxZoom: 16 });
+  }
+
+  function leerFichaDelFormulario() {
+    if (!fichaBuffer) return null;
+    const forma = $("ff-forma").value;
+    const tipo = $("ff-tipo").value;
+    const recs = $("ff-recomendaciones").value.split("\n").map(s => s.trim()).filter(Boolean);
+    return {
+      ...fichaBuffer,
+      nombre: $("ff-nombre").value.trim(),
+      nivel: $("ff-nivel").value || null,
+      tipo, forma,
+      lat: forma === "linea" ? null : (Number($("ff-lat").value) || null),
+      lng: forma === "linea" ? null : (Number($("ff-lng").value) || null),
+      descripcion: $("ff-descripcion").value.trim(),
+      danos: $("ff-danos").value.trim(),
+      recomendaciones: recs,
+      pagina: $("ff-pagina").value.trim(),
+      color: $("ff-color").value
+    };
+  }
+
+  function actualizarVistaFicha() {
+    const cont = $("ff-vista"); cont.textContent = "";
+    const f = leerFichaDelFormulario(); if (!f) return;
+    const m = document.createElement("span"); m.className = "muestra"; m.style.background = f.color || "#B3261E";
+    cont.appendChild(m);
+    const t = document.createElement("span");
+    t.textContent = "Así aparecerá en la leyenda: " + (ETIQUETA_TIPO[f.tipo] || f.tipo) + (f.nivel ? " · " + f.nivel : "");
+    cont.appendChild(t);
+  }
+
+  function dibujarFichaBuffer() {
+    if (seccionActual !== "informes") return;
+    capaVista.clearLayers();
+    if (!fichaBuffer) return;
+    const f = leerFichaDelFormulario() || fichaBuffer;
+    const color = f.color || "#B3261E";
+    if (f.forma === "linea" && Array.isArray(f.pts) && f.pts.length > 1) {
+      L.polyline(f.pts.map(p => [p.lat, p.lng]), { color, weight: 4, dashArray: "10 7" }).addTo(capaVista);
+    } else if (f.forma === "zona" && coordenadasValidas(Number(f.lat), Number(f.lng))) {
+      L.circle([f.lat, f.lng], { radius: 120, color, weight: 2, fillColor: color, fillOpacity: .3, dashArray: "6 5" }).addTo(capaVista);
+    } else if (coordenadasValidas(Number(f.lat), Number(f.lng))) {
+      L.circleMarker([f.lat, f.lng], { radius: 9, color: "#FFF", weight: 2.5, fillColor: color, fillOpacity: 1 }).addTo(capaVista);
+    }
+    actualizarVistaFicha();
+  }
+
+  ["ff-nombre", "ff-nivel", "ff-tipo", "ff-forma", "ff-lat", "ff-lng", "ff-descripcion", "ff-danos", "ff-recomendaciones", "ff-pagina", "ff-color"].forEach(id => {
+    $(id).addEventListener("input", () => { if (id === "ff-forma" || id === "ff-tipo") { /* cambios de tipo/forma se guardan al presionar Guardar */ } dibujarFichaBuffer(); });
+    $(id).addEventListener("change", () => dibujarFichaBuffer());
+  });
+
+  /* Guardar cambios de la ficha dentro del informe */
+  async function guardarFichaEnInforme(nuevaFicha) {
+    const inf = informeActual(); if (!inf) return false;
+    const fichas = [...(inf.fichas || [])];
+    const anterior = fichas[fichaSel] || {};
+    fichas[fichaSel] = { ...anterior, ...nuevaFicha, estado: anterior.estado || "borrador", elementoId: anterior.elementoId || null };
+    await updateDoc(doc(db, COL_INFORMES, inf.id), { fichas });
+    return true;
+  }
+
+  $("btn-guardar-ficha").addEventListener("click", async () => {
+    const msg = $("msg-ficha");
+    const f = leerFichaDelFormulario(); if (!f) return;
+    if (!f.nombre) { msg.className = "mensaje error"; msg.textContent = "La ficha necesita nombre."; return; }
+    msg.className = "mensaje"; msg.textContent = "Guardando…";
+    try {
+      await guardarFichaEnInforme(f);
+      msg.className = "mensaje ok"; msg.textContent = "Cambios guardados.";
+    } catch (err) { msg.className = "mensaje error"; msg.textContent = "No se pudo guardar."; }
+  });
+
+  $("btn-aprobar-ficha").addEventListener("click", async () => {
+    const msg = $("msg-ficha");
+    const f = leerFichaDelFormulario(); if (!f) return;
+    if (!f.nombre) { msg.className = "mensaje error"; msg.textContent = "La ficha necesita nombre."; return; }
+    try {
+      await guardarFichaEnInforme({ ...f, estado: fichaBuffer.elementoId ? "publicado" : "aprobado" });
+      msg.className = "mensaje ok"; msg.textContent = "Ficha aprobada. Puedes publicarla en el mapa.";
+    } catch (err) { msg.className = "mensaje error"; msg.textContent = "No se pudo aprobar."; }
+  });
+
+  $("btn-publicar-ficha").addEventListener("click", async () => {
+    const msg = $("msg-ficha");
+    const inf = informeActual(); if (!inf) return;
+    const f = leerFichaDelFormulario(); if (!f) return;
+    const original = inf.fichas[fichaSel];
+    if (original.elementoId) { msg.className = "mensaje error"; msg.textContent = "Esta ficha ya está publicada."; return; }
+    if (!tieneUbicacion(f)) { msg.className = "mensaje error"; msg.textContent = "Ubica la ficha en el mapa antes de publicarla."; return; }
+
+    const elemento = {
+      tipo: f.tipo, forma: f.forma, nombre: f.nombre,
+      categoria: ETIQUETA_TIPO[f.tipo] || f.tipo,
+      descripcion: f.descripcion || null,
+      color: f.color || COLOR_NIVEL[f.nivel] || "#B3261E",
+      simbolo: null,
+      representacion: f.forma === "linea" ? (f.tipo === "ruta" ? "punteada" : "solida") : (f.forma === "zona" ? "relleno" : "circulo"),
+      subtipo: null,
+      nivel: f.nivel || null,
+      pagina: f.pagina || null,
+      danos: f.danos || null,
+      recomendaciones: f.recomendaciones || [],
+      fuente: inf.fuente || (inf.codigo ? "INGEMMET, Informe Técnico " + inf.codigo : null),
+      informeId: inf.id,
+      fichaIdx: fichaSel,
+      lat: f.forma === "linea" ? null : Number(f.lat),
+      lng: f.forma === "linea" ? null : Number(f.lng),
+      r: f.forma === "zona" ? 120 : null,
+      pts: f.forma === "linea" ? f.pts.map(p => ({ lat: p.lat, lng: p.lng })) : null,
+      creado: serverTimestamp()
+    };
+    msg.className = "mensaje"; msg.textContent = "Publicando…";
+    try {
+      const ref = await addDoc(collection(db, COL_ELEMENTOS), elemento);
+      await guardarFichaEnInforme({ ...f, estado: "publicado", elementoId: ref.id });
+      msg.className = "mensaje ok"; msg.textContent = "Publicada en el mapa.";
+    } catch (err) { msg.className = "mensaje error"; msg.textContent = "No se pudo publicar. Revisa las reglas de Firestore."; }
+  });
+
+  $("btn-quitar-ficha").addEventListener("click", async () => {
+    const msg = $("msg-ficha");
+    const inf = informeActual(); if (!inf) return;
+    const original = inf.fichas[fichaSel];
+    if (!original.elementoId) { msg.className = "mensaje error"; msg.textContent = "Esta ficha no está publicada."; return; }
+    if (!confirm("¿Quitar esta ficha del mapa público? La ficha seguirá en el informe como aprobada.")) return;
+    try {
+      await deleteDoc(doc(db, COL_ELEMENTOS, original.elementoId));
+      const f = leerFichaDelFormulario();
+      await guardarFichaEnInforme({ ...f, estado: "aprobado", elementoId: null });
+      msg.className = "mensaje ok"; msg.textContent = "Ficha quitada del mapa.";
+    } catch (err) { msg.className = "mensaje error"; msg.textContent = "No se pudo quitar."; }
+  });
+
+  $("btn-eliminar-informe").addEventListener("click", async () => {
+    const inf = informeActual(); if (!inf) return;
+    if (!confirm("¿Eliminar el informe \"" + (inf.titulo || inf.codigo) + "\"? Sus fichas publicadas también se quitarán del mapa.")) return;
+    try {
+      for (const f of inf.fichas || []) if (f.elementoId) await deleteDoc(doc(db, COL_ELEMENTOS, f.elementoId));
+      await deleteDoc(doc(db, COL_INFORMES, inf.id));
+      informeSel = null; fichaSel = null; fichaBuffer = null;
+      $("detalle-informe").classList.add("oculto");
+      $("sin-informe").classList.remove("oculto");
+      mostrarFormularioFicha(false);
+      capaVista.clearLayers();
+    } catch (err) { alert("No se pudo eliminar el informe."); }
+  });
+
+  /* ====== IMPORTAR INFORME (JSON) ====== */
+  function validarInforme(obj) {
+    if (!obj || typeof obj !== "object") return "El JSON debe ser un objeto.";
+    if (!obj.titulo) return "Falta el campo \"titulo\".";
+    if (!Array.isArray(obj.fichas) || !obj.fichas.length) return "El informe debe tener al menos una ficha en \"fichas\".";
+    for (let i = 0; i < obj.fichas.length; i++) {
+      const f = obj.fichas[i];
+      const n = "Ficha " + (i + 1) + ": ";
+      if (!f.nombre) return n + "falta \"nombre\".";
+      if (!TIPOS_VALIDOS.includes(f.tipo)) return n + "tipo no válido (" + TIPOS_VALIDOS.join(", ") + ").";
+      if (!FORMAS_VALIDAS.includes(f.forma)) return n + "forma no válida (punto, zona o linea).";
+      if (f.forma === "linea") {
+        if (!Array.isArray(f.pts) || f.pts.length < 2) return n + "una línea necesita \"pts\" con al menos 2 puntos.";
+        if (!f.pts.every(p => coordenadasValidas(Number(p.lat), Number(p.lng)))) return n + "hay puntos fuera de Perú o mal escritos.";
+      } else if (f.lat !== undefined && f.lat !== null && !coordenadasValidas(Number(f.lat), Number(f.lng))) {
+        return n + "coordenadas fuera de Perú.";
+      }
+    }
+    return null;
+  }
+
+  $("btn-importar").addEventListener("click", async () => {
+    const msg = $("msg-importar");
+    msg.className = "mensaje";
+    let obj;
+    try { obj = JSON.parse($("json-informe").value); }
+    catch (err) { msg.className = "mensaje error"; msg.textContent = "El texto no es un JSON válido. Revisa comas y comillas."; return; }
+    const error = validarInforme(obj);
+    if (error) { msg.className = "mensaje error"; msg.textContent = error; return; }
+
+    const fichas = obj.fichas.map(f => ({
+      nombre: String(f.nombre).slice(0, 100),
+      tipo: f.tipo, forma: f.forma,
+      nivel: f.nivel || null,
+      lat: f.forma === "linea" ? null : (f.lat !== undefined ? Number(f.lat) : null),
+      lng: f.forma === "linea" ? null : (f.lng !== undefined ? Number(f.lng) : null),
+      pts: f.forma === "linea" ? f.pts.map(p => ({ lat: Number(p.lat), lng: Number(p.lng) })) : null,
+      descripcion: f.descripcion || "",
+      danos: f.danos || "",
+      recomendaciones: Array.isArray(f.recomendaciones) ? f.recomendaciones : [],
+      pagina: f.pagina ? String(f.pagina) : "",
+      color: COLOR_NIVEL[f.nivel] || "#B3261E",
+      estado: "borrador",
+      elementoId: null
+    }));
+    msg.textContent = "Guardando informe…";
+    try {
+      await addDoc(collection(db, COL_INFORMES), {
+        codigo: obj.codigo || null, titulo: obj.titulo, entidad: obj.entidad || null,
+        fecha: obj.fecha || null, fuente: obj.fuente || null, fichas,
+        creado: serverTimestamp()
+      });
+      msg.className = "mensaje ok";
+      msg.textContent = "Informe importado con " + fichas.length + " fichas en borrador. Revísalas antes de publicar.";
+      $("json-informe").value = "";
+    } catch (err) { msg.className = "mensaje error"; msg.textContent = "No se pudo guardar el informe."; }
+  });
+
+  /* ====== SUSCRIPCIONES ====== */
+  let desInformes = null, desElementos = null;
+  function escuchar() {
+    desInformes = onSnapshot(query(collection(db, COL_INFORMES), orderBy("creado", "desc")), snap => {
+      informesActuales = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderListaInformes();
+      if (informeSel) {
+        const inf = informeActual();
+        if (inf) { renderListaFichas(); if (fichaSel !== null && fichaBuffer && inf.fichas[fichaSel]?.estado !== fichaBuffer.estado) { /* refresco visual */ } }
+        else { informeSel = null; $("detalle-informe").classList.add("oculto"); $("sin-informe").classList.remove("oculto"); }
+      }
+      $("informes-vacio").classList.toggle("oculto", informesActuales.length > 0);
+    }, () => {});
+    desElementos = onSnapshot(query(collection(db, COL_ELEMENTOS), orderBy("creado", "desc")), snap => {
+      elementosActuales = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderListaElementos();
+    }, () => {});
+  }
+
+  /* ====== SESIÓN ====== */
   onAuthStateChanged(auth, user => {
     if (user) {
       $("vista-login").classList.add("oculto");
       $("vista-admin").classList.remove("oculto");
       setTimeout(() => mapa.invalidateSize(), 100);
-      escucharElementos();
+      if (!desInformes) escuchar();
+      cambiarSeccion(seccionActual);
     } else {
       $("vista-admin").classList.add("oculto");
       signInAnonymously(auth).catch(() => {
         $("msg-login").textContent = "No se pudo entrar. Revisa que el acceso anónimo esté activado en Firebase.";
         $("vista-login").classList.remove("oculto");
       });
-      if (desuscribir) { desuscribir(); desuscribir = null; }
     }
   });
 
   /* Estado inicial */
-  cargarEnFormulario(valoresPorDefecto());
+  reiniciarFormularioElemento();
+  mostrarFormularioFicha(false);
+  cambiarSeccion("informes");
 </script>
 </body>
 </html>
