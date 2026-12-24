@@ -83,6 +83,17 @@
   .filtros button { padding: .25rem .55rem; font-size: .86rem; }
   .filtros button.activo { background: var(--tinta); color: var(--papel); }
   .vacio { color: var(--tinta-suave); font-style: italic; }
+
+  /* Barra superior con pestañas (mismo esquema que el panel de referencia) */
+  .top { position: sticky; top: 0; z-index: 900; background: linear-gradient(120deg, #0f321e, #23643d); color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+  .top-in { max-width: 1200px; margin: auto; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 18px; }
+  .top .marca { font-family: "Fraunces", Georgia, serif; font-weight: 800; white-space: nowrap; margin-right: 6px; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+  .tabs button { background: rgba(255,255,255,.1); color: #f4ead0; border: 1px solid rgba(255,255,255,.15); border-radius: 10px; padding: 9px 14px; font: inherit; font-size: .92rem; cursor: pointer; }
+  .tabs button:hover { background: rgba(255,255,255,.18); }
+  .tabs button.activo { background: #c8a34b; color: #1c170b; border-color: #c8a34b; font-weight: 700; }
+  .top-acc a { color: #fff; font-size: .9rem; background: rgba(255,255,255,.12); border-radius: 10px; padding: 9px 12px; text-decoration: none; }
+  .top-acc a:hover { background: rgba(255,255,255,.2); }
   .codigo-ejemplo { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem; background: #FFFDF8; border: 1px solid var(--borde); border-radius: 4px; padding: .5rem; max-height: 200px; overflow: auto; white-space: pre; }
 
   /* Árbol de lugares */
@@ -99,12 +110,15 @@
 </head>
 <body>
 
-<header class="barra" role="navigation" aria-label="Barra de herramientas">
-  <div class="wrap">
-    <span class="titulo">Administrar Mapa de Riesgos Aplao</span>
-    <button type="button" class="activo" data-seccion="informes">Lugares e informes</button>
-    <button type="button" data-seccion="elementos">Elementos</button>
-    <a href="index.html">Ver mapa público</a>
+<header class="top" role="navigation" aria-label="Barra de herramientas">
+  <div class="top-in">
+    <span class="marca">Administración · Mapa de Riesgos Aplao</span>
+    <nav class="tabs" id="tabs">
+      <button type="button" class="activo" data-seccion="informes">Lugares e informes</button>
+      <button type="button" data-seccion="importar">Importar informe</button>
+      <button type="button" data-seccion="elementos">Elementos</button>
+    </nav>
+    <div class="top-acc"><a href="index.html">Ver mapa público</a></div>
   </div>
 </header>
 
@@ -118,7 +132,7 @@
 
   <div id="vista-admin" class="oculto">
 
-    <section class="tarjeta" style="margin-bottom:1rem" aria-label="Mapa de trabajo">
+    <section id="mapa-card" class="tarjeta" style="margin-bottom:1rem" aria-label="Mapa de trabajo">
       <div id="mapa-admin" role="region" aria-label="Mapa de trabajo"></div>
       <p class="aviso" id="ayuda-mapa" style="margin:0">Haz clic en el mapa para ubicar el elemento que estás editando.</p>
     </section>
@@ -240,7 +254,10 @@
         </div>
       </div>
 
-      <details class="tarjeta" style="margin-top:1rem">
+    </section>
+
+    <section id="seccion-importar" class="oculto" aria-labelledby="t-importar-tab">
+      <details class="tarjeta" open style="margin-top:1rem" id="t-importar-tab">
         <summary style="cursor:pointer;font-weight:600">Importar informe (JSON)</summary>
         <div style="margin-top:.75rem;display:grid;gap:.6rem">
           <p class="aviso">Pega el JSON del informe analizado. Las fichas entran como <strong>borrador</strong> y no se muestran en el mapa público hasta que las apruebes y publiques.</p>
@@ -525,7 +542,10 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     seccionActual = s;
     document.querySelectorAll("[data-seccion]").forEach(b => b.classList.toggle("activo", b.dataset.seccion === s));
     $("seccion-informes").classList.toggle("oculto", s !== "informes");
+    $("seccion-importar").classList.toggle("oculto", s !== "importar");
     $("seccion-elementos").classList.toggle("oculto", s !== "elementos");
+    $("mapa-card").classList.toggle("oculto", s === "importar");
+    setTimeout(() => mapa.invalidateSize(), 50);
     $("ayuda-mapa").textContent = s === "informes"
       ? "Elige una ficha y haz clic en el mapa para ubicarla (si es punto o zona)."
       : "Haz clic en el mapa para ubicar el elemento que estás editando.";
