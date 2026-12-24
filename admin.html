@@ -77,17 +77,18 @@
   /* Lista de lugares a pantalla completa */
   .buscador-lugar { max-width: 360px; margin-bottom: .75rem; }
   table.lugares { width: 100%; border-collapse: collapse; background: #FFFDF8; border: 1px solid var(--borde); border-radius: 8px; overflow: hidden; }
-  table.lugares th, table.lugares td { text-align: left; padding: .6rem .75rem; border-bottom: 1px solid var(--borde); font-size: .95rem; }
-  table.lugares th { background: #EFE7D6; font-weight: 600; color: var(--tinta-suave); font-size: .85rem; }
+  table.lugares th, table.lugares td { text-align: left; padding: 1.05rem 1.25rem; border-bottom: 1px solid var(--borde); font-size: 1.15rem; }
+  table.lugares th { background: #EFE7D6; font-weight: 700; color: var(--tinta-suave); font-size: 1rem; }
+  table.lugares td { min-height: 56px; }
   table.lugares tr:last-child td { border-bottom: none; }
   table.lugares tr:hover td { background: #F7F1E4; }
-  table.lugares .nombre-lugar { background: none; border: none; color: var(--tinta); padding: 0; font-weight: 600; font-size: .95rem; cursor: pointer; text-align: left; border-radius: 0; }
+  table.lugares .nombre-lugar { background: none; border: none; color: var(--tinta); padding: 0; font-weight: 600; font-size: 1.2rem; cursor: pointer; text-align: left; border-radius: 0; }
   table.lugares .nombre-lugar:hover { text-decoration: underline; }
   table.lugares .nivel-1 { font-weight: 800; }
   table.lugares .nivel-2 { padding-left: 1.8rem; }
   table.lugares .nivel-3 { padding-left: 3.2rem; }
   table.lugares .nivel-4 { padding-left: 4.6rem; }
-  table.lugares .tipo { color: var(--tinta-suave); font-size: .85rem; }
+  table.lugares .tipo { color: var(--tinta-suave); font-size: 1.05rem; }
   table.lugares .cuenta { text-align: right; white-space: nowrap; }
   table.lugares .sin-datos { color: var(--tinta-suave); font-style: italic; font-size: .85rem; }
 
@@ -165,6 +166,19 @@
           <span class="meta" id="total-lugares"></span>
         </div>
         <p class="aviso">Elige un nombre para ver sus informes y fichas.</p>
+        <div class="filtros" role="group" aria-label="Filtrar lugares" id="filtros-lugar">
+          <button type="button" class="activo" data-fl="todos">Todo</button>
+          <button type="button" data-fl="departamento">Departamento</button>
+          <button type="button" data-fl="provincia">Provincia</button>
+          <button type="button" data-fl="distrito">Distrito</button>
+          <button type="button" data-fl="anexo">Anexo</button>
+          <button type="button" data-fl="otros">Otros</button>
+        </div>
+        <div class="botones" style="margin-bottom:.75rem">
+          <button type="button" class="secundario" id="btn-importar-lugares">Importar lugares (Excel)</button>
+          <input type="file" id="archivo-lugares" accept=".xlsx,.xls,.csv" class="oculto">
+          <span class="meta" id="msg-lugares" role="status"></span>
+        </div>
         <div class="buscador-lugar">
           <input type="search" id="buscar-lugar" placeholder="Buscar región, provincia, distrito o anexo" aria-label="Buscar lugar">
         </div>
@@ -494,6 +508,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -515,6 +530,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
   const db = getFirestore(app);
   const COL_ELEMENTOS = "elementos_mapa";
   const COL_INFORMES = "informes";
+  const COL_LUGARES = "lugares";
 
   /* ====== CONSTANTES ====== */
   const $ = id => document.getElementById(id);
@@ -578,6 +594,17 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
   let filtroTipo = "todos";
   let lugarSel = null;        // null = lista de lugares; objeto = lugar abierto
   let textoBusqueda = "";
+  let lugaresDB = [];          // lugares importados desde Excel (colección "lugares")
+  let filtroLugar = "todos";   // todos | departamento | provincia | distrito | anexo | otros
+
+  function claveLugar(l) {
+    return [l.region || "", l.provincia || "", l.distrito || "", l.anexo || ""].join("|");
+  }
+  function tipoEnLugares(r, p, d, a) {
+    const k = [r, p, d, a].join("|");
+    const hit = lugaresDB.find(l => claveLugar(l) === k);
+    return hit ? hit.tipo : null;
+  }
 
   mapa.on("click", e => {
     const { lat, lng } = e.latlng;
@@ -607,7 +634,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     $("seccion-informes").classList.toggle("oculto", s !== "informes");
     $("seccion-importar").classList.toggle("oculto", s !== "importar");
     $("seccion-elementos").classList.toggle("oculto", s !== "elementos");
-    $("mapa-card").classList.toggle("oculto", s === "importar");
+    $("mapa-card").classList.toggle("oculto", s === "importar" || (s === "informes" && !lugarSel));
     $("ayuda-mapa").textContent = s === "elementos"
       ? "Haz clic en el mapa para ubicar el elemento que estás editando."
       : "Elige una ficha y haz clic en el mapa para ubicarla (si es punto o zona).";
@@ -889,6 +916,13 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
         anexos.forEach(a => agregar(LUGARES_BASE.region, p, d, a));
       });
     });
+    lugaresDB.forEach(l => {
+      if (!l.region) return;
+      if (l.anexo) agregar(l.region, l.provincia, l.distrito, l.anexo);
+      else if (l.distrito) agregar(l.region, l.provincia, l.distrito, null);
+      else if (l.provincia) agregar(l.region, l.provincia, null, null);
+      else agregar(l.region, null, null, null);
+    });
     informesActuales.forEach(inf => {
       const ub = inf.ubicacion || {};
       agregar(ub.region, ub.provincia, ub.distrito, null);
@@ -910,7 +944,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
         if (!nombres.length) filas.push({ nivel: 3, texto: "Sin distritos registrados", lugar: null, vacio: true });
         nombres.forEach(d => {
           filas.push({ nivel: 3, texto: d, lugar: { region: r, provincia: p, distrito: d, anexo: null } });
-          [...dists[d]].sort(ord).forEach(a => filas.push({ nivel: 4, texto: a, lugar: { region: r, provincia: p, distrito: d, anexo: a } }));
+          [...dists[d]].sort(ord).forEach(a => filas.push({ nivel: 4, texto: a, extra: ["Centro poblado", "Sector", "Otro"].includes(tipoEnLugares(r, p, d, a)), lugar: { region: r, provincia: p, distrito: d, anexo: a } }));
         });
       });
     });
@@ -936,7 +970,15 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     const filas = filasLugares();
     const buscado = normalizar(textoBusqueda.trim());
     const filaTodos = { nivel: 1, texto: "Todos los informes", lugar: { region: null, provincia: null, distrito: null, anexo: null }, todos: true };
-    const lista = [filaTodos, ...filas].filter(f => !buscado || normalizar(f.texto).includes(buscado));
+    const nivelDe = { departamento: 1, provincia: 2, distrito: 3 };
+    const cumple = f => {
+      if (filtroLugar === "todos") return true;
+      if (!f.lugar) return false;
+      if (filtroLugar === "otros") return !!f.extra;
+      if (filtroLugar === "anexo") return f.nivel === 4 && !f.extra;
+      return f.nivel === nivelDe[filtroLugar];
+    };
+    const lista = [filaTodos, ...filas].filter(f => (f.todos || cumple(f)) && (!buscado || normalizar(f.texto).includes(buscado)));
     $("total-lugares").textContent = filas.filter(f => f.lugar).length + " lugares";
 
     lista.forEach(f => {
@@ -969,12 +1011,73 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
 
   $("buscar-lugar").addEventListener("input", e => { textoBusqueda = e.target.value; renderListaLugares(); });
 
+  /* Filtros de nivel */
+  document.querySelectorAll("[data-fl]").forEach(b => b.addEventListener("click", () => {
+    filtroLugar = b.dataset.fl;
+    document.querySelectorAll("[data-fl]").forEach(x => x.classList.toggle("activo", x === b));
+    renderListaLugares();
+  }));
+
+  /* Importar lugares desde el Excel (hoja "Lugares") */
+  const TIPOS_LUGAR = {
+    "departamento": "Departamento", "provincia": "Provincia", "distrito": "Distrito",
+    "anexo": "Anexo", "centro poblado": "Centro poblado", "sector": "Sector", "otro": "Otro"
+  };
+
+  $("btn-importar-lugares").addEventListener("click", () => $("archivo-lugares").click());
+
+  $("archivo-lugares").addEventListener("change", async e => {
+    const archivo = e.target.files[0];
+    e.target.value = "";
+    if (!archivo) return;
+    const msg = $("msg-lugares");
+    msg.className = "meta";
+    msg.textContent = "Leyendo el archivo…";
+    try {
+      if (typeof XLSX === "undefined") throw new Error("No se cargó la librería de Excel. Revisa tu conexión.");
+      const libro = XLSX.read(await archivo.arrayBuffer(), { type: "array" });
+      const hoja = libro.Sheets["Lugares"] || libro.Sheets[libro.SheetNames[0]];
+      const filas = XLSX.utils.sheet_to_json(hoja, { defval: "" });
+      const existentes = new Set(lugaresDB.map(claveLugar));
+      const nuevos = [];
+      let omitidos = 0;
+      filas.forEach(r => {
+        const region = String(r["Región"] || "").trim();
+        const tipo = TIPOS_LUGAR[String(r["Tipo de lugar"] || "").trim().toLowerCase()];
+        if (!region || !tipo) { omitidos++; return; }
+        const lugar = {
+          region,
+          provincia: String(r["Provincia"] || "").trim() || null,
+          distrito: String(r["Distrito"] || "").trim() || null,
+          anexo: String(r["Anexo / sector"] || "").trim() || null,
+          tipo,
+          ubigeo: String(r["Ubigeo"] || "").trim() || null
+        };
+        const k = claveLugar(lugar);
+        if (existentes.has(k)) { omitidos++; return; }
+        existentes.add(k);
+        nuevos.push(lugar);
+      });
+      if (!nuevos.length) { msg.textContent = "No hay lugares nuevos. Omitidos: " + omitidos + "."; return; }
+      msg.textContent = "Guardando " + nuevos.length + " lugares…";
+      for (let i = 0; i < nuevos.length; i += 25) {
+        await Promise.all(nuevos.slice(i, i + 25).map(l => addDoc(collection(db, COL_LUGARES), { ...l, creado: serverTimestamp() })));
+      }
+      msg.className = "mensaje ok";
+      msg.textContent = nuevos.length + " lugares importados. Omitidos (repetidos o incompletos): " + omitidos + ".";
+    } catch (err) {
+      msg.className = "mensaje error";
+      msg.textContent = err.message || "No se pudo importar el archivo.";
+    }
+  });
+
   function abrirLugar(l) {
     lugarSel = l;
     informeSel = null; fichaSel = null; fichaBuffer = null; seleccion = new Set();
     capaVista.clearLayers();
     mostrarFormularioFicha(false);
     $("vista-lista").classList.add("oculto");
+    $("mapa-card").classList.remove("oculto");
     $("vista-detalle").classList.remove("oculto");
     window.scrollTo({ top: 0, behavior: "smooth" });
     const lista = informesDelLugar(lugarSel);
@@ -989,6 +1092,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     mostrarFormularioFicha(false);
     $("vista-detalle").classList.add("oculto");
     $("vista-lista").classList.remove("oculto");
+    $("mapa-card").classList.add("oculto");
     renderListaLugares();
   }
   $("btn-volver").addEventListener("click", volverALista);
@@ -1483,6 +1587,11 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
       } else {
         renderListaLugares();
       }
+    }, () => {});
+    onSnapshot(collection(db, COL_LUGARES), snap => {
+      lugaresDB = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderListaLugares();
+      if (lugarSel) renderDetalle();
     }, () => {});
     desElementos = onSnapshot(query(collection(db, COL_ELEMENTOS), orderBy("creado", "desc")), snap => {
       elementosActuales = snap.docs.map(d => ({ id: d.id, ...d.data() }));
