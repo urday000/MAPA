@@ -17,6 +17,7 @@
     --borde: #D9CBB4;
     --seguro: #2E7D4F;
     --error: #B3261E;
+    --oro: #c8a34b;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--papel); color: var(--tinta); font-family: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.5; }
@@ -28,41 +29,44 @@
   .aviso { color: var(--tinta-suave); font-size: .9rem; }
   .oculto { display: none !important; }
   .wrap { max-width: 1200px; margin: 0 auto; padding: 1rem; }
-
-  .barra { position: sticky; top: 0; z-index: 900; background: var(--tinta); color: var(--papel); border-bottom: 1px solid var(--borde); }
-  .barra .wrap { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; padding-top: .5rem; padding-bottom: .5rem; }
-  .barra .titulo { font-family: "Fraunces", Georgia, serif; font-weight: 800; margin-right: auto; font-size: 1.05rem; }
-  .barra button { background: transparent; color: var(--papel); border: 1px solid transparent; border-radius: 4px; padding: .45rem .8rem; cursor: pointer; font: inherit; }
-  .barra button.activo { background: var(--papel); color: var(--tinta); }
-  .barra a { color: var(--papel); font-size: .95rem; }
-
-  .tarjeta { border: 1px solid var(--borde); border-radius: 6px; padding: 1rem; background: var(--papel); }
+  .stack { display: grid; gap: 1rem; }
   .rejilla { display: grid; gap: 1rem; grid-template-columns: 1fr; }
   @media (min-width: 900px) { .rejilla { grid-template-columns: 1fr 1fr; align-items: start; } }
-  @media (min-width: 900px) { .rejilla.lugares { grid-template-columns: 330px 1fr; } }
 
+  /* Barra superior con pestañas */
+  .top { position: sticky; top: 0; z-index: 900; background: linear-gradient(120deg, #0f321e, #23643d); color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+  .top-in { max-width: 1200px; margin: auto; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 18px; }
+  .top .marca { font-family: "Fraunces", Georgia, serif; font-weight: 800; white-space: nowrap; margin-right: 6px; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+  .tabs button { background: rgba(255,255,255,.1); color: #f4ead0; border: 1px solid rgba(255,255,255,.15); border-radius: 10px; padding: 9px 14px; font: inherit; font-size: .92rem; cursor: pointer; }
+  .tabs button:hover { background: rgba(255,255,255,.18); }
+  .tabs button.activo { background: var(--oro); color: #1c170b; border-color: var(--oro); font-weight: 700; }
+  .top-acc a { color: #fff; font-size: .9rem; background: rgba(255,255,255,.12); border-radius: 10px; padding: 9px 12px; text-decoration: none; }
+  .top-acc a:hover { background: rgba(255,255,255,.2); }
+
+  .tarjeta { border: 1px solid var(--borde); border-radius: 8px; padding: 1rem; background: var(--papel); }
   form { display: grid; gap: .6rem; }
   label { display: grid; gap: .25rem; font-size: .92rem; }
-  input, select, textarea { font: inherit; padding: .45rem; border: 1px solid var(--borde); border-radius: 4px; background: #FFFDF8; color: var(--tinta); width: 100%; }
+  input, select, textarea { font: inherit; padding: .45rem; border: 1px solid var(--borde); border-radius: 6px; background: #FFFDF8; color: var(--tinta); width: 100%; }
   textarea { resize: vertical; min-height: 56px; }
   input[type="color"] { padding: 2px; height: 36px; }
   .fila { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
   @media (max-width: 520px) { .fila { grid-template-columns: 1fr; } }
   .botones { display: flex; gap: .4rem; flex-wrap: wrap; }
 
-  button { font: inherit; padding: .5rem .85rem; border-radius: 4px; cursor: pointer; border: 1px solid var(--tinta); background: var(--tinta); color: var(--papel); }
+  button { font: inherit; padding: .5rem .85rem; border-radius: 6px; cursor: pointer; border: 1px solid var(--tinta); background: var(--tinta); color: var(--papel); }
   button.secundario { background: transparent; color: var(--tinta); }
   button.peligro { background: transparent; color: var(--error); border-color: var(--error); }
   button.ok { background: var(--seguro); border-color: var(--seguro); color: #fff; }
-  button:disabled { opacity: .55; cursor: not-allowed; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
   .pequeno { padding: .3rem .6rem; font-size: .88rem; }
   button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible, summary:focus-visible {
     outline: 3px solid var(--seguro); outline-offset: 2px;
   }
 
-  #mapa-admin { height: 340px; border-radius: 4px; border: 1px solid var(--borde); margin-bottom: .6rem; }
-  .bloque { border: 1px dashed var(--borde); border-radius: 4px; padding: .6rem; font-size: .92rem; display: grid; gap: .5rem; }
-  .vista-leyenda { display: flex; align-items: center; gap: .6rem; font-size: .92rem; padding: .45rem .6rem; border: 1px solid var(--borde); border-radius: 4px; }
+  #mapa-admin { height: 340px; border-radius: 6px; border: 1px solid var(--borde); margin-bottom: .6rem; }
+  .bloque { border: 1px dashed var(--borde); border-radius: 6px; padding: .6rem; font-size: .92rem; display: grid; gap: .5rem; }
+  .vista-leyenda { display: flex; align-items: center; gap: .6rem; font-size: .92rem; padding: .45rem .6rem; border: 1px solid var(--borde); border-radius: 6px; }
   .muestra { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,.35); font-size: 15px; flex: 0 0 28px; }
   .muestra-linea { width: 32px; border-top: 4px solid; flex: 0 0 32px; }
 
@@ -70,42 +74,56 @@
   .mensaje.error { color: var(--error); }
   .mensaje.ok { color: var(--seguro); }
 
-  ul.lista { list-style: none; padding: 0; margin: 0; max-height: 520px; overflow: auto; }
-  ul.lista li { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .55rem 0; border-bottom: 1px solid var(--borde); }
-  ul.lista li.seleccionada { background: #EADFC9; }
-  ul.lista .acciones { display: flex; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; }
-  .meta { font-size: .84rem; color: var(--tinta-suave); }
-  .chip { display: inline-block; font-size: .78rem; padding: .1rem .5rem; border-radius: 99px; border: 1px solid var(--borde); margin-left: .3rem; white-space: nowrap; }
+  /* Lista de lugares a pantalla completa */
+  .buscador-lugar { max-width: 360px; margin-bottom: .75rem; }
+  table.lugares { width: 100%; border-collapse: collapse; background: #FFFDF8; border: 1px solid var(--borde); border-radius: 8px; overflow: hidden; }
+  table.lugares th, table.lugares td { text-align: left; padding: .6rem .75rem; border-bottom: 1px solid var(--borde); font-size: .95rem; }
+  table.lugares th { background: #EFE7D6; font-weight: 600; color: var(--tinta-suave); font-size: .85rem; }
+  table.lugares tr:last-child td { border-bottom: none; }
+  table.lugares tr:hover td { background: #F7F1E4; }
+  table.lugares .nombre-lugar { background: none; border: none; color: var(--tinta); padding: 0; font-weight: 600; font-size: .95rem; cursor: pointer; text-align: left; border-radius: 0; }
+  table.lugares .nombre-lugar:hover { text-decoration: underline; }
+  table.lugares .nivel-1 { font-weight: 800; }
+  table.lugares .nivel-2 { padding-left: 1.8rem; }
+  table.lugares .nivel-3 { padding-left: 3.2rem; }
+  table.lugares .nivel-4 { padding-left: 4.6rem; }
+  table.lugares .tipo { color: var(--tinta-suave); font-size: .85rem; }
+  table.lugares .cuenta { text-align: right; white-space: nowrap; }
+  table.lugares .sin-datos { color: var(--tinta-suave); font-style: italic; font-size: .85rem; }
+
+  .cabecera-detalle { display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; }
+
+  /* Barra de informes (mismo orden que el panel de instituciones) */
+  .barra-informes { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem .8rem; margin: .5rem 0 .6rem; }
+  .barra-informes .ancha { grid-column: 1 / -1; }
+  @media (min-width: 900px) { .barra-informes { grid-template-columns: 1.1fr 1fr 1fr 1.4fr; } .barra-informes .ancha { grid-column: auto; } }
+  .barra-acciones { margin-bottom: .6rem; }
+  .barra-acciones .banda {
+    flex: 1 1 100%; display: flex; justify-content: center; gap: .5rem; flex-wrap: wrap;
+  }
+  .barra-acciones button { background: #EFE7D6; color: var(--tinta); border-color: var(--borde); }
+  .barra-acciones button.ok { background: var(--seguro); color: #fff; border-color: var(--seguro); }
+  .barra-acciones button.peligro { background: #FFFDF8; color: var(--error); border-color: var(--error); }
+  .resumen-sel { font-size: .9rem; color: var(--tinta-suave); margin: .2rem 0 .6rem; }
+
+  .tabla-wrap { overflow-x: auto; border: 1px solid var(--borde); border-radius: 8px; background: #FFFDF8; }
+  table.fichas { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  table.fichas th, table.fichas td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--borde); vertical-align: middle; }
+  table.fichas th { background: #EFE7D6; color: var(--tinta-suave); font-weight: 600; font-size: .85rem; white-space: nowrap; }
+  table.fichas tr:last-child td { border-bottom: none; }
+  table.fichas tr.sel td { background: #F3E9CF; }
+  table.fichas input[type="checkbox"] { width: 17px; height: 17px; cursor: pointer; }
+  table.fichas .nombre { font-weight: 600; }
+  table.fichas .pagina { color: var(--tinta-suave); font-size: .82rem; }
+  table.fichas td.acc { text-align: right; white-space: nowrap; }
+  .chip { display: inline-block; font-size: .78rem; padding: .1rem .5rem; border-radius: 99px; border: 1px solid var(--borde); white-space: nowrap; }
   .chip.borrador { background: #EFE7D6; }
   .chip.aprobado { background: #DCEBDD; border-color: #A8CDB0; }
   .chip.publicado { background: var(--seguro); color: #fff; border-color: var(--seguro); }
-  .filtros { display: flex; gap: .35rem; flex-wrap: wrap; margin-bottom: .5rem; }
-  .filtros button { padding: .25rem .55rem; font-size: .86rem; }
-  .filtros button.activo { background: var(--tinta); color: var(--papel); }
+  .meta { font-size: .84rem; color: var(--tinta-suave); }
   .vacio { color: var(--tinta-suave); font-style: italic; }
-
-  /* Barra superior con pestañas (mismo esquema que el panel de referencia) */
-  .top { position: sticky; top: 0; z-index: 900; background: linear-gradient(120deg, #0f321e, #23643d); color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.12); }
-  .top-in { max-width: 1200px; margin: auto; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 18px; }
-  .top .marca { font-family: "Fraunces", Georgia, serif; font-weight: 800; white-space: nowrap; margin-right: 6px; }
-  .tabs { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
-  .tabs button { background: rgba(255,255,255,.1); color: #f4ead0; border: 1px solid rgba(255,255,255,.15); border-radius: 10px; padding: 9px 14px; font: inherit; font-size: .92rem; cursor: pointer; }
-  .tabs button:hover { background: rgba(255,255,255,.18); }
-  .tabs button.activo { background: #c8a34b; color: #1c170b; border-color: #c8a34b; font-weight: 700; }
-  .top-acc a { color: #fff; font-size: .9rem; background: rgba(255,255,255,.12); border-radius: 10px; padding: 9px 12px; text-decoration: none; }
-  .top-acc a:hover { background: rgba(255,255,255,.2); }
-  .codigo-ejemplo { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem; background: #FFFDF8; border: 1px solid var(--borde); border-radius: 4px; padding: .5rem; max-height: 200px; overflow: auto; white-space: pre; }
-
-  /* Árbol de lugares */
-  .arbol details { margin-left: .6rem; }
-  .arbol > details { margin-left: 0; }
-  .arbol summary { cursor: pointer; padding: .3rem 0; font-weight: 600; }
-  .arbol .nodo { display: flex; justify-content: space-between; align-items: center; gap: .4rem; padding: .25rem .4rem; margin-left: 1.2rem; }
-  .arbol .nodo button { background: transparent; color: var(--tinta); border: 1px solid transparent; padding: .25rem .5rem; text-align: left; flex: 1; }
-  .arbol .nodo button:hover { border-color: var(--borde); }
-  .arbol .nodo button.activo { background: var(--tinta); color: var(--papel); }
-  .arbol .cuenta { font-size: .8rem; color: var(--tinta-suave); white-space: nowrap; }
-  .arbol .sin-datos { font-size: .85rem; color: var(--tinta-suave); margin-left: 1.2rem; font-style: italic; }
+  .codigo-ejemplo { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem; background: #FFFDF8; border: 1px solid var(--borde); border-radius: 6px; padding: .5rem; max-height: 200px; overflow: auto; white-space: pre; }
+  ul.lista { list-style: none; padding: 0; margin: 0; }
 </style>
 </head>
 <body>
@@ -134,136 +152,181 @@
 
     <section id="mapa-card" class="tarjeta" style="margin-bottom:1rem" aria-label="Mapa de trabajo">
       <div id="mapa-admin" role="region" aria-label="Mapa de trabajo"></div>
-      <p class="aviso" id="ayuda-mapa" style="margin:0">Haz clic en el mapa para ubicar el elemento que estás editando.</p>
+      <p class="aviso" id="ayuda-mapa" style="margin:0">Elige una ficha y haz clic en el mapa para ubicarla (si es punto o zona).</p>
     </section>
 
     <!-- ===================== LUGARES E INFORMES ===================== -->
     <section id="seccion-informes" aria-labelledby="t-lugares">
-      <div class="rejilla lugares">
 
-        <section class="tarjeta" aria-labelledby="t-lugares">
+      <!-- Vista 1: lista de lugares a pantalla completa -->
+      <section id="vista-lista" class="tarjeta" aria-labelledby="t-lugares">
+        <div class="cabecera-detalle">
           <h2 id="t-lugares">Lugares</h2>
-          <p class="aviso">Todos los lugares aparecen por defecto. Abre cada nivel y elige un lugar para ver sus informes.</p>
-          <div class="arbol" id="arbol-lugares"></div>
+          <span class="meta" id="total-lugares"></span>
+        </div>
+        <p class="aviso">Elige un nombre para ver sus informes y fichas.</p>
+        <div class="buscador-lugar">
+          <input type="search" id="buscar-lugar" placeholder="Buscar región, provincia, distrito o anexo" aria-label="Buscar lugar">
+        </div>
+        <table class="lugares" aria-label="Lista de lugares">
+          <thead><tr><th>Lugar</th><th>Nivel</th><th style="text-align:right">Informes</th></tr></thead>
+          <tbody id="lista-lugares"></tbody>
+        </table>
+      </section>
+
+      <!-- Vista 2: barra de informes, tabla de fichas y editor -->
+      <div id="vista-detalle" class="oculto stack">
+        <div class="botones">
+          <button type="button" class="secundario" id="btn-volver">← Volver a la lista de lugares</button>
+        </div>
+
+        <section class="tarjeta" aria-labelledby="t-lugar-titulo">
+          <div class="cabecera-detalle">
+            <h2 id="t-lugar-titulo">Lugar</h2>
+            <span class="meta" id="lugar-nivel"></span>
+          </div>
+
+          <!-- Fila 1: informe y anexo -->
+          <div class="barra-informes">
+            <label>Informe
+              <select id="sel-informe"></select>
+            </label>
+            <label>Anexo
+              <select id="sel-anexo"></select>
+            </label>
+            <label>Ver
+              <select id="sel-estado">
+                <option value="todas">Todas</option>
+                <option value="borrador">Borrador</option>
+                <option value="aprobado">Aprobadas</option>
+                <option value="publicado">Publicadas</option>
+              </select>
+            </label>
+            <label>Buscar
+              <input type="search" id="buscar-ficha" placeholder="Nombre, descripción o página">
+            </label>
+          </div>
+
+          <!-- Fila 2: acciones sobre las fichas seleccionadas -->
+          <div class="barra-acciones">
+            <div class="banda">
+              <button type="button" class="ok" id="btn-sel-aprobar" disabled>✓ Aprobar seleccionadas</button>
+              <button type="button" id="btn-sel-publicar" disabled>Publicar seleccionadas</button>
+              <button type="button" id="btn-sel-quitar" disabled>Quitar del mapa</button>
+              <button type="button" class="peligro" id="btn-sel-eliminar" disabled>Eliminar seleccionadas</button>
+              <button type="button" class="peligro" id="btn-eliminar-informe">Eliminar informe</button>
+            </div>
+          </div>
+          <p class="resumen-sel" id="resumen-sel"></p>
+
+          <p class="meta" id="inf-meta"></p>
+          <div class="tabla-wrap" style="margin-top:.5rem">
+            <table class="fichas">
+              <thead>
+                <tr>
+                  <th style="width:36px"><input type="checkbox" id="chk-todas" aria-label="Seleccionar todas las fichas visibles"></th>
+                  <th>Ficha</th>
+                  <th>Anexo</th>
+                  <th>Tipo</th>
+                  <th>Nivel</th>
+                  <th>Estado</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="tbody-fichas"></tbody>
+            </table>
+          </div>
+          <p class="vacio oculto" id="fichas-vacias">No hay fichas con este filtro.</p>
+          <p class="vacio" id="sin-informe">Este lugar no tiene informes todavía.</p>
         </section>
 
-        <div>
-          <section class="tarjeta" style="margin-bottom:1rem" aria-labelledby="t-informes-lugar">
-            <h2 id="t-informes-lugar">Informes de este lugar</h2>
-            <p class="meta" id="lugar-titulo">Todos los lugares</p>
-            <ul class="lista" id="lista-informes"></ul>
-            <p class="vacio oculto" id="informes-vacio">No hay informes registrados en este lugar.</p>
-          </section>
-
-          <section class="tarjeta" style="margin-bottom:1rem" aria-labelledby="t-fichas">
-            <h2 id="t-fichas">Fichas del informe</h2>
-            <div id="detalle-informe" class="oculto">
-              <h3 id="inf-titulo"></h3>
-              <p class="meta" id="inf-meta"></p>
-              <div class="filtros" role="group" aria-label="Filtrar fichas por estado">
-                <button type="button" class="secundario activo" data-estado="todas">Todas</button>
-                <button type="button" class="secundario" data-estado="borrador">Borrador</button>
-                <button type="button" class="secundario" data-estado="aprobado">Aprobadas</button>
-                <button type="button" class="secundario" data-estado="publicado">Publicadas</button>
-              </div>
-              <ul class="lista" id="lista-fichas"></ul>
-              <p class="vacio oculto" id="fichas-vacias">No hay fichas con este filtro.</p>
-              <div class="botones" style="margin-top:.6rem">
-                <button type="button" class="peligro pequeno" id="btn-eliminar-informe">Eliminar informe</button>
-              </div>
+        <section class="tarjeta" aria-labelledby="t-editor">
+          <h2 id="t-editor">Revisar ficha</h2>
+          <p class="vacio" id="sin-ficha">Elige una ficha de la tabla para revisarla.</p>
+          <form id="form-ficha" class="oculto" autocomplete="off">
+            <div class="fila">
+              <label>Nombre
+                <input type="text" id="ff-nombre" maxlength="100" required>
+              </label>
+              <label>Nivel de peligro
+                <select id="ff-nivel">
+                  <option value="">Sin nivel</option>
+                  <option value="muy alto">Muy alto</option>
+                  <option value="alto">Alto</option>
+                  <option value="medio">Medio</option>
+                  <option value="bajo">Bajo</option>
+                </select>
+              </label>
             </div>
-            <p class="vacio" id="sin-informe">Elige un informe para ver sus fichas.</p>
-          </section>
-
-          <section class="tarjeta" aria-labelledby="t-editor">
-            <h2 id="t-editor">Revisar ficha</h2>
-            <p class="vacio" id="sin-ficha">Elige una ficha para revisarla.</p>
-            <form id="form-ficha" class="oculto" autocomplete="off">
-              <div class="fila">
-                <label>Nombre
-                  <input type="text" id="ff-nombre" maxlength="100" required>
-                </label>
-                <label>Nivel de peligro
-                  <select id="ff-nivel">
-                    <option value="">Sin nivel</option>
-                    <option value="muy alto">Muy alto</option>
-                    <option value="alto">Alto</option>
-                    <option value="medio">Medio</option>
-                    <option value="bajo">Bajo</option>
-                  </select>
-                </label>
-              </div>
-              <div class="fila">
-                <label>Tipo
-                  <select id="ff-tipo">
-                    <option value="zona_segura">Zona segura</option>
-                    <option value="peligro">Zona de peligro</option>
-                    <option value="ruta">Ruta de evacuación</option>
-                    <option value="quebrada">Quebrada</option>
-                    <option value="otro">Otro elemento</option>
-                  </select>
-                </label>
-                <label>Forma
-                  <select id="ff-forma">
-                    <option value="punto">Punto</option>
-                    <option value="zona">Zona (círculo)</option>
-                    <option value="linea">Línea</option>
-                  </select>
-                </label>
-              </div>
-              <div class="fila">
-                <label>Latitud
-                  <input type="number" id="ff-lat" step="0.00001">
-                </label>
-                <label>Longitud
-                  <input type="number" id="ff-lng" step="0.00001">
-                </label>
-              </div>
-              <p class="aviso" id="ff-puntos-aviso"></p>
-              <label>Anexo o sector
-                <input type="text" id="ff-anexo" list="lista-anexos" maxlength="60">
+            <div class="fila">
+              <label>Tipo
+                <select id="ff-tipo">
+                  <option value="zona_segura">Zona segura</option>
+                  <option value="peligro">Zona de peligro</option>
+                  <option value="ruta">Ruta de evacuación</option>
+                  <option value="quebrada">Quebrada</option>
+                  <option value="otro">Otro elemento</option>
+                </select>
               </label>
-              <datalist id="lista-anexos"></datalist>
-              <label>Descripción
-                <textarea id="ff-descripcion" rows="3"></textarea>
+              <label>Forma
+                <select id="ff-forma">
+                  <option value="punto">Punto</option>
+                  <option value="zona">Zona (círculo)</option>
+                  <option value="linea">Línea</option>
+                </select>
               </label>
-              <label>Daños registrados
-                <textarea id="ff-danos" rows="2"></textarea>
+            </div>
+            <div class="fila">
+              <label>Latitud
+                <input type="number" id="ff-lat" step="0.00001">
               </label>
-              <label>Recomendaciones (una por línea)
-                <textarea id="ff-recomendaciones" rows="4"></textarea>
+              <label>Longitud
+                <input type="number" id="ff-lng" step="0.00001">
               </label>
-              <div class="fila">
-                <label>Página del informe
-                  <input type="text" id="ff-pagina">
-                </label>
-                <label>Color
-                  <input type="color" id="ff-color" value="#B3261E">
-                </label>
-              </div>
-              <div class="vista-leyenda" id="ff-vista"></div>
-              <div class="botones">
-                <button type="button" class="secundario" id="btn-guardar-ficha">Guardar cambios</button>
-                <button type="button" class="ok" id="btn-aprobar-ficha">Aprobar</button>
-                <button type="button" id="btn-publicar-ficha">Publicar en el mapa</button>
-                <button type="button" class="peligro" id="btn-quitar-ficha">Quitar del mapa</button>
-              </div>
-              <p class="mensaje" id="msg-ficha" role="status"></p>
-            </form>
-          </section>
-        </div>
+            </div>
+            <p class="aviso" id="ff-puntos-aviso"></p>
+            <label>Anexo o sector
+              <input type="text" id="ff-anexo" list="lista-anexos" maxlength="60">
+            </label>
+            <datalist id="lista-anexos"></datalist>
+            <label>Descripción
+              <textarea id="ff-descripcion" rows="3"></textarea>
+            </label>
+            <label>Daños registrados
+              <textarea id="ff-danos" rows="2"></textarea>
+            </label>
+            <label>Recomendaciones (una por línea)
+              <textarea id="ff-recomendaciones" rows="4"></textarea>
+            </label>
+            <div class="fila">
+              <label>Página del informe
+                <input type="text" id="ff-pagina">
+              </label>
+              <label>Color
+                <input type="color" id="ff-color" value="#B3261E">
+              </label>
+            </div>
+            <div class="vista-leyenda" id="ff-vista"></div>
+            <div class="botones">
+              <button type="button" class="secundario" id="btn-guardar-ficha">Guardar cambios</button>
+              <button type="button" class="ok" id="btn-aprobar-ficha">Aprobar</button>
+              <button type="button" id="btn-publicar-ficha">Publicar en el mapa</button>
+              <button type="button" class="peligro" id="btn-quitar-ficha">Quitar del mapa</button>
+            </div>
+            <p class="mensaje" id="msg-ficha" role="status"></p>
+          </form>
+        </section>
       </div>
-
     </section>
 
-    <section id="seccion-importar" class="oculto" aria-labelledby="t-importar-tab">
-      <details class="tarjeta" open style="margin-top:1rem" id="t-importar-tab">
-        <summary style="cursor:pointer;font-weight:600">Importar informe (JSON)</summary>
-        <div style="margin-top:.75rem;display:grid;gap:.6rem">
-          <p class="aviso">Pega el JSON del informe analizado. Las fichas entran como <strong>borrador</strong> y no se muestran en el mapa público hasta que las apruebes y publiques.</p>
-          <details>
-            <summary style="cursor:pointer">Ver formato esperado</summary>
-            <pre class="codigo-ejemplo">{
+    <!-- ===================== IMPORTAR INFORME ===================== -->
+    <section id="seccion-importar" class="oculto" aria-labelledby="t-importar">
+      <section class="tarjeta">
+        <h2 id="t-importar">Importar informe (JSON)</h2>
+        <p class="aviso">Pega el JSON del informe analizado. Las fichas entran como <strong>borrador</strong> y no se muestran en el mapa público hasta que las apruebes y publiques.</p>
+        <details>
+          <summary style="cursor:pointer;font-weight:600">Ver formato esperado</summary>
+          <pre class="codigo-ejemplo">{
   "codigo": "A6876",
   "titulo": "Evaluación de peligros geológicos en Aplao, Casquina y Caspani",
   "entidad": "INGEMMET",
@@ -291,14 +354,13 @@
 tipo: zona_segura | peligro | ruta | quebrada | otro
 forma: punto | zona | linea
 nivel: muy alto | alto | medio | bajo (opcional)</pre>
-          </details>
-          <label>JSON del informe
-            <textarea id="json-informe" rows="8" placeholder="Pega aquí el JSON"></textarea>
-          </label>
-          <div class="botones"><button type="button" id="btn-importar">Importar como borrador</button></div>
-          <p class="mensaje" id="msg-importar" role="status"></p>
-        </div>
-      </details>
+        </details>
+        <label style="margin-top:.75rem">JSON del informe
+          <textarea id="json-informe" rows="10" placeholder="Pega aquí el JSON"></textarea>
+        </label>
+        <div class="botones" style="margin-top:.6rem"><button type="button" id="btn-importar">Importar como borrador</button></div>
+        <p class="mensaje" id="msg-importar" role="status"></p>
+      </section>
     </section>
 
     <!-- ===================== ELEMENTOS ===================== -->
@@ -415,13 +477,13 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
 
         <section class="tarjeta" aria-labelledby="t-lista">
           <h2 id="t-lista">Elementos publicados</h2>
-          <div class="filtros" role="group" aria-label="Filtrar por tipo">
-            <button type="button" class="secundario activo" data-filtro="todos">Todos</button>
-            <button type="button" class="secundario" data-filtro="zona_segura">Seguras</button>
-            <button type="button" class="secundario" data-filtro="peligro">Peligro</button>
-            <button type="button" class="secundario" data-filtro="ruta">Rutas</button>
-            <button type="button" class="secundario" data-filtro="quebrada">Quebradas</button>
-            <button type="button" class="secundario" data-filtro="otro">Otros</button>
+          <div class="botones" style="margin-bottom:.5rem" role="group" aria-label="Filtrar por tipo">
+            <button type="button" class="secundario activo pequeno" data-filtro="todos">Todos</button>
+            <button type="button" class="secundario pequeno" data-filtro="zona_segura">Seguras</button>
+            <button type="button" class="secundario pequeno" data-filtro="peligro">Peligro</button>
+            <button type="button" class="secundario pequeno" data-filtro="ruta">Rutas</button>
+            <button type="button" class="secundario pequeno" data-filtro="quebrada">Quebradas</button>
+            <button type="button" class="secundario pequeno" data-filtro="otro">Otros</button>
           </div>
           <ul class="lista" id="lista"></ul>
           <p class="vacio oculto" id="lista-vacia">No hay elementos en esta categoría.</p>
@@ -484,8 +546,8 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
   };
 
   /*
-    Lugares por defecto. Se muestran siempre, aunque no tengan informes.
-    Arequipa: las 8 provincias. Castilla: Aplao con sus anexos.
+    Lugares que siempre aparecen en la lista, tengan o no informes.
+    Arequipa: sus 8 provincias. Castilla: Aplao con sus anexos.
     Para completar distritos de otras provincias, agrégalos aquí.
   */
   const LUGARES_BASE = {
@@ -509,12 +571,13 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
   let editandoId = null;
   let informesActuales = [];
   let elementosActuales = [];
-  let informeSel = null;
-  let fichaSel = null;
+  let informeSel = null;      // id del informe elegido
+  let fichaSel = null;        // índice de la ficha abierta en el editor
   let fichaBuffer = null;
-  let filtroEstado = "todas";
+  let seleccion = new Set();  // índices de fichas marcadas en la tabla
   let filtroTipo = "todos";
-  let lugarSel = null;   // { region, provincia, distrito, anexo } o null = todos
+  let lugarSel = null;        // null = lista de lugares; objeto = lugar abierto
+  let textoBusqueda = "";
 
   mapa.on("click", e => {
     const { lat, lng } = e.latlng;
@@ -545,14 +608,14 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     $("seccion-importar").classList.toggle("oculto", s !== "importar");
     $("seccion-elementos").classList.toggle("oculto", s !== "elementos");
     $("mapa-card").classList.toggle("oculto", s === "importar");
-    setTimeout(() => mapa.invalidateSize(), 50);
-    $("ayuda-mapa").textContent = s === "informes"
-      ? "Elige una ficha y haz clic en el mapa para ubicarla (si es punto o zona)."
-      : "Haz clic en el mapa para ubicar el elemento que estás editando.";
+    $("ayuda-mapa").textContent = s === "elementos"
+      ? "Haz clic en el mapa para ubicar el elemento que estás editando."
+      : "Elige una ficha y haz clic en el mapa para ubicarla (si es punto o zona).";
     if (s === "informes") dibujarFichaBuffer(); else refrescarVistaElemento();
+    setTimeout(() => mapa.invalidateSize(), 50);
   }
 
-  /* ====== ELEMENTOS: ESTILO Y FORMULARIO ====== */
+  /* ====== ELEMENTOS: FORMULARIO ====== */
   function formaElemento() { return $("f-forma").value; }
   function colorElemento() { return $("f-color").value; }
   function simboloElemento() { return $("f-simbolo").value; }
@@ -789,7 +852,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
       const meta = document.createElement("div"); meta.className = "meta";
       meta.textContent = etiquetaElemento(el) + " · " + detalleElemento(el);
       info.appendChild(titulo); info.appendChild(meta);
-      const acc = document.createElement("div"); acc.className = "acciones";
+      const acc = document.createElement("div"); acc.className = "botones";
       const bE = document.createElement("button"); bE.type = "button"; bE.className = "secundario pequeno"; bE.textContent = "Editar";
       bE.addEventListener("click", () => editarElemento(el));
       const bD = document.createElement("button"); bD.type = "button"; bD.className = "peligro pequeno"; bD.textContent = "Eliminar";
@@ -805,12 +868,11 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     });
   }
 
-  /* ====== LUGARES: ÁRBOL ====== */
+  /* ====== LUGARES ====== */
   let desInformes = null, desElementos = null;
 
-  // Lugares = base por defecto + los que aparecen en informes y fichas
-  function construirLugares() {
-    const arbol = {};   // region -> provincia -> distrito -> Set(anexos)
+  function construirArbol() {
+    const arbol = {};
     const agregar = (r, p, d, a) => {
       if (!r) return;
       arbol[r] = arbol[r] || {};
@@ -835,6 +897,26 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     return arbol;
   }
 
+  function filasLugares() {
+    const arbol = construirArbol();
+    const filas = [];
+    const ord = (a, b) => a.localeCompare(b, "es");
+    Object.keys(arbol).sort(ord).forEach(r => {
+      filas.push({ nivel: 1, texto: r, lugar: { region: r, provincia: null, distrito: null, anexo: null } });
+      Object.keys(arbol[r]).sort(ord).forEach(p => {
+        filas.push({ nivel: 2, texto: p, lugar: { region: r, provincia: p, distrito: null, anexo: null } });
+        const dists = arbol[r][p];
+        const nombres = Object.keys(dists).sort(ord);
+        if (!nombres.length) filas.push({ nivel: 3, texto: "Sin distritos registrados", lugar: null, vacio: true });
+        nombres.forEach(d => {
+          filas.push({ nivel: 3, texto: d, lugar: { region: r, provincia: p, distrito: d, anexo: null } });
+          [...dists[d]].sort(ord).forEach(a => filas.push({ nivel: 4, texto: a, lugar: { region: r, provincia: p, distrito: d, anexo: a } }));
+        });
+      });
+    });
+    return filas;
+  }
+
   function informesDelLugar(l) {
     return informesActuales.filter(inf => {
       const ub = inf.ubicacion || {};
@@ -847,159 +929,340 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     });
   }
 
-  function contar(l) { return informesDelLugar(l).length; }
+  function normalizar(t) { return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
 
-  function nodoBoton(texto, lugar, cuenta) {
-    const div = document.createElement("div"); div.className = "nodo";
-    const b = document.createElement("button"); b.type = "button";
-    if (lugarSel && JSON.stringify(lugarSel) === JSON.stringify(lugar)) b.classList.add("activo");
-    b.textContent = texto;
-    b.addEventListener("click", () => seleccionarLugar(lugar));
-    const c = document.createElement("span"); c.className = "cuenta"; c.textContent = cuenta + " informe(s)";
-    div.appendChild(b); div.appendChild(c);
-    return div;
-  }
+  function renderListaLugares() {
+    const tbody = $("lista-lugares"); tbody.textContent = "";
+    const filas = filasLugares();
+    const buscado = normalizar(textoBusqueda.trim());
+    const filaTodos = { nivel: 1, texto: "Todos los informes", lugar: { region: null, provincia: null, distrito: null, anexo: null }, todos: true };
+    const lista = [filaTodos, ...filas].filter(f => !buscado || normalizar(f.texto).includes(buscado));
+    $("total-lugares").textContent = filas.filter(f => f.lugar).length + " lugares";
 
-  function renderArbol() {
-    const cont = $("arbol-lugares"); cont.textContent = "";
-    const arbol = construirLugares();
-    const todos = nodoBoton("Todos los lugares", null, informesActuales.length);
-    cont.appendChild(todos);
-
-    Object.keys(arbol).sort((a, b) => a.localeCompare(b, "es")).forEach(r => {
-      const det = document.createElement("details"); det.open = true;
-      const sum = document.createElement("summary"); sum.textContent = r;
-      det.appendChild(sum);
-      const provs = arbol[r];
-      Object.keys(provs).sort((a, b) => a.localeCompare(b, "es")).forEach(p => {
-        const detP = document.createElement("details");
-        const sumP = document.createElement("summary"); sumP.textContent = p;
-        detP.appendChild(sumP);
-        const dists = provs[p];
-        const nombres = Object.keys(dists).sort((a, b) => a.localeCompare(b, "es"));
-        if (!nombres.length) {
-          const s = document.createElement("div"); s.className = "sin-datos"; s.textContent = "Sin distritos registrados";
-          detP.appendChild(s);
-        }
-        nombres.forEach(d => {
-          const detD = document.createElement("details");
-          const sumD = document.createElement("summary"); sumD.textContent = d;
-          detD.appendChild(sumD);
-          const lugarD = { region: r, provincia: p, distrito: d, anexo: null };
-          detD.appendChild(nodoBoton("Todo " + d, lugarD, contar(lugarD)));
-          [...dists[d]].sort((a, b) => a.localeCompare(b, "es")).forEach(a => {
-            const lugarA = { region: r, provincia: p, distrito: d, anexo: a };
-            detD.appendChild(nodoBoton(a, lugarA, contar(lugarA)));
-          });
-          detP.appendChild(detD);
-        });
-        det.appendChild(detP);
-      });
-      cont.appendChild(det);
+    lista.forEach(f => {
+      const tr = document.createElement("tr");
+      const tdNombre = document.createElement("td");
+      tdNombre.className = "nivel-" + f.nivel;
+      if (f.vacio) {
+        const s = document.createElement("span"); s.className = "sin-datos"; s.textContent = f.texto;
+        tdNombre.appendChild(s);
+      } else {
+        const b = document.createElement("button"); b.type = "button"; b.className = "nombre-lugar"; b.textContent = f.texto;
+        b.addEventListener("click", () => abrirLugar(f.lugar));
+        tdNombre.appendChild(b);
+      }
+      const tdNivel = document.createElement("td");
+      tdNivel.className = "tipo";
+      tdNivel.textContent = f.todos ? "Todo" : ["", "Región", "Provincia", "Distrito", "Anexo"][f.nivel];
+      const tdCuenta = document.createElement("td");
+      tdCuenta.className = "cuenta";
+      tdCuenta.textContent = f.lugar ? informesDelLugar(f.lugar).length : "";
+      tr.appendChild(tdNombre); tr.appendChild(tdNivel); tr.appendChild(tdCuenta);
+      tbody.appendChild(tr);
     });
-
-    // Lista de anexos para la ficha (datalist)
-    const anexos = new Set();
-    Object.values(arbol).forEach(p => Object.values(p).forEach(d => Object.values(d).forEach(s => s.forEach(a => anexos.add(a)))));
-    const dl = $("lista-anexos"); dl.textContent = "";
-    [...anexos].forEach(a => { const o = document.createElement("option"); o.value = a; dl.appendChild(o); });
+    if (!lista.length) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td"); td.colSpan = 3; td.className = "vacio"; td.textContent = "Ningún lugar coincide con la búsqueda.";
+      tr.appendChild(td); tbody.appendChild(tr);
+    }
   }
 
-  function seleccionarLugar(l) {
+  $("buscar-lugar").addEventListener("input", e => { textoBusqueda = e.target.value; renderListaLugares(); });
+
+  function abrirLugar(l) {
     lugarSel = l;
-    informeSel = null; fichaSel = null; fichaBuffer = null;
-    $("detalle-informe").classList.add("oculto");
-    $("sin-informe").classList.remove("oculto");
-    mostrarFormularioFicha(false);
+    informeSel = null; fichaSel = null; fichaBuffer = null; seleccion = new Set();
     capaVista.clearLayers();
-    renderTodo();
-  }
-
-  function tituloLugar() {
-    if (!lugarSel) return "Todos los lugares";
-    return [lugarSel.region, lugarSel.provincia, lugarSel.distrito, lugarSel.anexo].filter(Boolean).join(" › ");
-  }
-
-  function renderListaInformes() {
-    const ul = $("lista-informes"); ul.textContent = "";
-    $("lugar-titulo").textContent = tituloLugar();
+    mostrarFormularioFicha(false);
+    $("vista-lista").classList.add("oculto");
+    $("vista-detalle").classList.remove("oculto");
+    window.scrollTo({ top: 0, behavior: "smooth" });
     const lista = informesDelLugar(lugarSel);
-    $("informes-vacio").classList.toggle("oculto", lista.length > 0);
-    lista.forEach(inf => {
-      const li = document.createElement("li");
-      if (inf.id === informeSel) li.classList.add("seleccionada");
-      const info = document.createElement("div");
-      const t = document.createElement("strong"); t.textContent = (inf.codigo ? inf.codigo + " · " : "") + (inf.titulo || "Sin título");
-      const m = document.createElement("div"); m.className = "meta";
-      const fichas = inf.fichas || [];
-      const pub = fichas.filter(f => f.estado === "publicado").length;
-      m.textContent = (inf.entidad || "") + " · " + (inf.fecha || "") + " · " + fichas.length + " fichas, " + pub + " publicadas";
-      info.appendChild(t); info.appendChild(m);
-      const b = document.createElement("button"); b.type = "button"; b.className = "secundario pequeno"; b.textContent = "Ver fichas";
-      b.addEventListener("click", () => seleccionarInforme(inf.id));
-      li.appendChild(info); li.appendChild(b);
-      ul.appendChild(li);
-    });
+    informeSel = lista.length ? lista[0].id : null;
+    renderDetalle();
+  }
+
+  function volverALista() {
+    lugarSel = null;
+    informeSel = null; fichaSel = null; fichaBuffer = null; seleccion = new Set();
+    capaVista.clearLayers();
+    mostrarFormularioFicha(false);
+    $("vista-detalle").classList.add("oculto");
+    $("vista-lista").classList.remove("oculto");
+    renderListaLugares();
+  }
+  $("btn-volver").addEventListener("click", volverALista);
+
+  function tituloLugar(l) {
+    if (!l || (!l.region && !l.provincia && !l.distrito && !l.anexo)) return "Todos los informes";
+    return [l.region, l.provincia, l.distrito, l.anexo].filter(Boolean).join(" › ");
   }
 
   function informeActual() { return informesActuales.find(i => i.id === informeSel) || null; }
 
-  function seleccionarInforme(id) {
-    informeSel = id; fichaSel = null; fichaBuffer = null;
+  /* ====== DETALLE: BARRA DE INFORMES ====== */
+  function renderDetalle() {
+    $("t-lugar-titulo").textContent = tituloLugar(lugarSel);
+    const nivelTxt = !lugarSel ? "" : lugarSel.anexo ? "Anexo" : lugarSel.distrito ? "Distrito" : lugarSel.provincia ? "Provincia" : lugarSel.region ? "Región" : "Todo";
+    $("lugar-nivel").textContent = nivelTxt;
+
+    // Select de informes del lugar
+    const selInf = $("sel-informe"); selInf.textContent = "";
+    const lista = informesDelLugar(lugarSel);
+    lista.forEach(inf => {
+      const o = document.createElement("option"); o.value = inf.id;
+      o.textContent = (inf.codigo ? inf.codigo + " · " : "") + (inf.titulo || "Sin título");
+      selInf.appendChild(o);
+    });
+    if (!lista.length) { const o = document.createElement("option"); o.value = ""; o.textContent = "Sin informes"; selInf.appendChild(o); }
+    if (informeSel && lista.some(i => i.id === informeSel)) selInf.value = informeSel;
+    else { informeSel = lista.length ? lista[0].id : null; if (informeSel) selInf.value = informeSel; }
+
+    // Select de anexos (según las fichas del informe)
     const inf = informeActual();
-    $("detalle-informe").classList.toggle("oculto", !inf);
+    const anexos = [...new Set(((inf && inf.fichas) || []).map(f => f.anexo).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
+    const selAn = $("sel-anexo"); selAn.textContent = "";
+    const todos = document.createElement("option"); todos.value = ""; todos.textContent = "Todos los anexos"; selAn.appendChild(todos);
+    anexos.forEach(a => { const o = document.createElement("option"); o.value = a; o.textContent = a; selAn.appendChild(o); });
+    if (lugarSel && lugarSel.anexo && anexos.includes(lugarSel.anexo)) selAn.value = lugarSel.anexo;
+
+    $("inf-meta").textContent = inf
+      ? (inf.entidad || "") + " · " + (inf.fecha || "") + (inf.fuente ? " · Fuente: " + inf.fuente : "")
+      : "";
     $("sin-informe").classList.toggle("oculto", !!inf);
-    if (inf) {
-      $("inf-titulo").textContent = (inf.codigo ? inf.codigo + " · " : "") + (inf.titulo || "");
-      $("inf-meta").textContent = (inf.entidad || "") + " · " + (inf.fecha || "") + (inf.fuente ? " · Fuente: " + inf.fuente : "");
-    }
-    mostrarFormularioFicha(false);
-    capaVista.clearLayers();
-    renderTodo();
+    renderTablaFichas();
   }
 
-  document.querySelectorAll("[data-estado]").forEach(b => b.addEventListener("click", () => {
-    filtroEstado = b.dataset.estado;
-    document.querySelectorAll("[data-estado]").forEach(x => x.classList.toggle("activo", x === b));
-    renderListaFichas();
-  }));
+  $("sel-informe").addEventListener("change", e => {
+    informeSel = e.target.value || null;
+    fichaSel = null; fichaBuffer = null; seleccion = new Set();
+    mostrarFormularioFicha(false);
+    capaVista.clearLayers();
+    renderDetalle();
+  });
+  $("sel-anexo").addEventListener("change", () => { seleccion = new Set(); renderTablaFichas(); });
+  $("sel-estado").addEventListener("change", () => { seleccion = new Set(); renderTablaFichas(); });
+  $("buscar-ficha").addEventListener("input", () => renderTablaFichas());
 
-  /* ====== FICHAS ====== */
+  /* Fichas que cumplen los filtros de la barra */
+  function fichasVisibles() {
+    const inf = informeActual(); if (!inf) return [];
+    const estado = $("sel-estado").value;
+    const anexo = $("sel-anexo").value;
+    const texto = normalizar($("buscar-ficha").value.trim());
+    const out = [];
+    (inf.fichas || []).forEach((f, idx) => {
+      if (estado !== "todas" && f.estado !== estado) return;
+      if (anexo && (f.anexo || "") !== anexo) return;
+      if (texto) {
+        const campos = normalizar([f.nombre, f.descripcion, f.pagina, f.anexo].filter(Boolean).join(" "));
+        if (!campos.includes(texto)) return;
+      }
+      out.push(idx);
+    });
+    return out;
+  }
+
   function tieneUbicacion(f) {
     if (f.forma === "linea") return Array.isArray(f.pts) && f.pts.length >= 2;
     return coordenadasValidas(Number(f.lat), Number(f.lng));
   }
 
-  function renderListaFichas() {
-    const ul = $("lista-fichas"); ul.textContent = "";
-    const inf = informeActual(); if (!inf) return;
-    let visibles = 0;
-    (inf.fichas || []).forEach((f, idx) => {
-      if (filtroEstado !== "todas" && f.estado !== filtroEstado) return;
-      if (lugarSel && lugarSel.anexo && (f.anexo || "") !== lugarSel.anexo) return;
-      visibles++;
-      const li = document.createElement("li");
-      if (idx === fichaSel) li.classList.add("seleccionada");
-      const info = document.createElement("div");
-      const t = document.createElement("strong"); t.textContent = f.nombre;
+  function renderTablaFichas() {
+    const tbody = $("tbody-fichas"); tbody.textContent = "";
+    const inf = informeActual();
+    const visibles = fichasVisibles();
+    // Quitar de la selección lo que ya no existe
+    seleccion = new Set([...seleccion].filter(i => inf && i < (inf.fichas || []).length));
+    $("fichas-vacias").classList.toggle("oculto", visibles.length > 0 || !inf);
+    $("chk-todas").checked = visibles.length > 0 && visibles.every(i => seleccion.has(i));
+
+    visibles.forEach(idx => {
+      const f = inf.fichas[idx];
+      const tr = document.createElement("tr");
+      if (seleccion.has(idx)) tr.classList.add("sel");
+
+      const tdChk = document.createElement("td");
+      const chk = document.createElement("input"); chk.type = "checkbox"; chk.checked = seleccion.has(idx);
+      chk.setAttribute("aria-label", "Seleccionar " + f.nombre);
+      chk.addEventListener("change", () => {
+        if (chk.checked) seleccion.add(idx); else seleccion.delete(idx);
+        renderTablaFichas();
+      });
+      tdChk.appendChild(chk);
+
+      const tdNombre = document.createElement("td");
+      const n = document.createElement("div"); n.className = "nombre"; n.textContent = f.nombre;
+      const p = document.createElement("div"); p.className = "pagina";
+      p.textContent = f.pagina ? "pág. " + f.pagina : "";
+      tdNombre.appendChild(n); tdNombre.appendChild(p);
+
+      const tdAnexo = document.createElement("td"); tdAnexo.textContent = f.anexo || "—";
+      const tdTipo = document.createElement("td"); tdTipo.textContent = ETIQUETA_TIPO[f.tipo] || f.tipo;
+      const tdNivel = document.createElement("td"); tdNivel.textContent = f.nivel || "—";
+      const tdEstado = document.createElement("td");
       const chip = document.createElement("span"); chip.className = "chip " + (f.estado || "borrador"); chip.textContent = f.estado || "borrador";
-      t.appendChild(chip);
-      const m = document.createElement("div"); m.className = "meta";
-      const partes = [ETIQUETA_TIPO[f.tipo] || f.tipo];
-      if (f.anexo) partes.push(f.anexo);
-      if (f.nivel) partes.push("nivel " + f.nivel);
-      if (f.pagina) partes.push("pág. " + f.pagina);
-      if (!tieneUbicacion(f)) partes.push("sin ubicar");
-      m.textContent = partes.join(" · ");
-      info.appendChild(t); info.appendChild(m);
+      tdEstado.appendChild(chip);
+      if (!tieneUbicacion(f)) { const s = document.createElement("div"); s.className = "meta"; s.textContent = "sin ubicar"; tdEstado.appendChild(s); }
+
+      const tdAcc = document.createElement("td"); tdAcc.className = "acc";
       const b = document.createElement("button"); b.type = "button"; b.className = "secundario pequeno"; b.textContent = "Revisar";
       b.addEventListener("click", () => seleccionarFicha(idx));
-      li.appendChild(info); li.appendChild(b);
-      ul.appendChild(li);
+      tdAcc.appendChild(b);
+
+      [tdChk, tdNombre, tdAnexo, tdTipo, tdNivel, tdEstado, tdAcc].forEach(td => tr.appendChild(td));
+      tbody.appendChild(tr);
     });
-    $("fichas-vacias").classList.toggle("oculto", visibles > 0);
+
+    actualizarBarraAcciones();
   }
 
+  $("chk-todas").addEventListener("change", e => {
+    const visibles = fichasVisibles();
+    if (e.target.checked) visibles.forEach(i => seleccion.add(i));
+    else visibles.forEach(i => seleccion.delete(i));
+    renderTablaFichas();
+  });
+
+  /* Habilita las acciones según lo seleccionado */
+  function actualizarBarraAcciones() {
+    const inf = informeActual();
+    const sel = inf ? [...seleccion].map(i => inf.fichas[i]).filter(Boolean) : [];
+    const n = sel.length;
+    const aprobables = sel.filter(f => f.estado === "borrador").length;
+    const publicables = sel.filter(f => f.estado === "aprobado" && tieneUbicacion(f) && !f.elementoId).length;
+    const quitables = sel.filter(f => f.elementoId).length;
+
+    $("btn-sel-aprobar").disabled = aprobables === 0;
+    $("btn-sel-publicar").disabled = publicables === 0;
+    $("btn-sel-quitar").disabled = quitables === 0;
+    $("btn-sel-eliminar").disabled = n === 0;
+
+    $("btn-sel-aprobar").textContent = "✓ Aprobar seleccionadas (" + aprobables + ")";
+    $("btn-sel-publicar").textContent = "Publicar seleccionadas (" + publicables + ")";
+    $("btn-sel-quitar").textContent = "Quitar del mapa (" + quitables + ")";
+    $("btn-sel-eliminar").textContent = "Eliminar seleccionadas (" + n + ")";
+
+    $("resumen-sel").textContent = n
+      ? n + " ficha(s) seleccionada(s). Las acciones solo se aplican a las que correspondan a cada una."
+      : "Marca una o varias fichas para aplicar acciones en lote.";
+  }
+
+  /* ====== ACCIONES EN LOTE ====== */
+  function construirElemento(inf, f, idx) {
+    return {
+      tipo: f.tipo, forma: f.forma, nombre: f.nombre,
+      categoria: ETIQUETA_TIPO[f.tipo] || f.tipo,
+      descripcion: f.descripcion || null,
+      color: f.color || COLOR_NIVEL[f.nivel] || "#B3261E",
+      simbolo: null,
+      representacion: f.forma === "linea" ? (f.tipo === "ruta" ? "punteada" : "solida") : (f.forma === "zona" ? "relleno" : "circulo"),
+      subtipo: null,
+      nivel: f.nivel || null,
+      pagina: f.pagina || null,
+      danos: f.danos || null,
+      recomendaciones: f.recomendaciones || [],
+      fuente: inf.fuente || (inf.codigo ? "INGEMMET, Informe Técnico " + inf.codigo : null),
+      informeId: inf.id,
+      fichaIdx: idx,
+      region: inf.ubicacion?.region || null,
+      provincia: inf.ubicacion?.provincia || null,
+      distrito: inf.ubicacion?.distrito || null,
+      anexo: f.anexo || null,
+      lat: f.forma === "linea" ? null : Number(f.lat),
+      lng: f.forma === "linea" ? null : Number(f.lng),
+      r: f.forma === "zona" ? 120 : null,
+      pts: f.forma === "linea" ? f.pts.map(p => ({ lat: p.lat, lng: p.lng })) : null,
+      creado: serverTimestamp()
+    };
+  }
+
+  async function guardarFichas(inf, fichas) {
+    await updateDoc(doc(db, COL_INFORMES, inf.id), { fichas });
+  }
+
+  function mostrarResultado(texto, esError) {
+    $("resumen-sel").textContent = texto;
+    $("resumen-sel").style.color = esError ? "var(--error)" : "var(--seguro)";
+  }
+
+  $("btn-sel-aprobar").addEventListener("click", async () => {
+    const inf = informeActual(); if (!inf) return;
+    const fichas = [...inf.fichas];
+    let cambios = 0;
+    seleccion.forEach(i => { if (fichas[i] && fichas[i].estado === "borrador") { fichas[i] = { ...fichas[i], estado: "aprobado" }; cambios++; } });
+    if (!cambios) return;
+    try { await guardarFichas(inf, fichas); mostrarResultado(cambios + " ficha(s) aprobada(s).", false); }
+    catch (err) { mostrarResultado("No se pudieron aprobar las fichas.", true); }
+  });
+
+  $("btn-sel-publicar").addEventListener("click", async () => {
+    const inf = informeActual(); if (!inf) return;
+    const fichas = [...inf.fichas];
+    let n = 0;
+    try {
+      for (const i of seleccion) {
+        const f = fichas[i];
+        if (!f || f.estado !== "aprobado" || f.elementoId || !tieneUbicacion(f)) continue;
+        const ref = await addDoc(collection(db, COL_ELEMENTOS), construirElemento(inf, f, i));
+        fichas[i] = { ...f, estado: "publicado", elementoId: ref.id };
+        n++;
+      }
+      if (!n) return;
+      await guardarFichas(inf, fichas);
+      mostrarResultado(n + " ficha(s) publicada(s) en el mapa.", false);
+    } catch (err) { mostrarResultado("Error al publicar. Revisa las reglas de Firestore.", true); }
+  });
+
+  $("btn-sel-quitar").addEventListener("click", async () => {
+    const inf = informeActual(); if (!inf) return;
+    const objetivos = [...seleccion].filter(i => inf.fichas[i] && inf.fichas[i].elementoId);
+    if (!objetivos.length) return;
+    if (!confirm("¿Quitar " + objetivos.length + " ficha(s) del mapa público? Seguirán en el informe como aprobadas.")) return;
+    const fichas = [...inf.fichas];
+    try {
+      for (const i of objetivos) {
+        await deleteDoc(doc(db, COL_ELEMENTOS, fichas[i].elementoId));
+        fichas[i] = { ...fichas[i], estado: "aprobado", elementoId: null };
+      }
+      await guardarFichas(inf, fichas);
+      mostrarResultado(objetivos.length + " ficha(s) quitada(s) del mapa.", false);
+    } catch (err) { mostrarResultado("Error al quitar del mapa.", true); }
+  });
+
+  $("btn-sel-eliminar").addEventListener("click", async () => {
+    const inf = informeActual(); if (!inf) return;
+    const objetivos = [...seleccion];
+    if (!objetivos.length) return;
+    if (!confirm("¿Eliminar " + objetivos.length + " ficha(s) del informe? Si están publicadas, también se quitan del mapa.")) return;
+    try {
+      for (const i of objetivos) {
+        const f = inf.fichas[i];
+        if (f && f.elementoId) await deleteDoc(doc(db, COL_ELEMENTOS, f.elementoId));
+      }
+      const fichas = inf.fichas.filter((_, i) => !objetivos.includes(i));
+      await guardarFichas(inf, fichas);
+      seleccion = new Set(); fichaSel = null; fichaBuffer = null;
+      mostrarFormularioFicha(false);
+      capaVista.clearLayers();
+      mostrarResultado(objetivos.length + " ficha(s) eliminada(s).", false);
+    } catch (err) { mostrarResultado("Error al eliminar las fichas.", true); }
+  });
+
+  $("btn-eliminar-informe").addEventListener("click", async () => {
+    const inf = informeActual(); if (!inf) return;
+    if (!confirm("¿Eliminar el informe \"" + (inf.titulo || inf.codigo) + "\"? Sus fichas publicadas también se quitarán del mapa.")) return;
+    try {
+      for (const f of inf.fichas || []) if (f.elementoId) await deleteDoc(doc(db, COL_ELEMENTOS, f.elementoId));
+      await deleteDoc(doc(db, COL_INFORMES, inf.id));
+      informeSel = null; fichaSel = null; fichaBuffer = null; seleccion = new Set();
+      mostrarFormularioFicha(false);
+      capaVista.clearLayers();
+      renderDetalle();
+    } catch (err) { alert("No se pudo eliminar el informe."); }
+  });
+
+  /* ====== EDITOR DE FICHA ====== */
   function mostrarFormularioFicha(visible) {
     $("form-ficha").classList.toggle("oculto", !visible);
     $("sin-ficha").classList.toggle("oculto", visible);
@@ -1030,11 +1293,11 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     mostrarFormularioFicha(true);
     $("msg-ficha").textContent = "";
     $("msg-ficha").className = "mensaje";
-    renderListaFichas();
     actualizarVistaFicha();
     dibujarFichaBuffer();
     if (linea && f.pts && f.pts.length) mapa.fitBounds(f.pts.map(p => [p.lat, p.lng]), { maxZoom: 16 });
     else if (tieneUbicacion(f)) mapa.setView([f.lat, f.lng], Math.max(mapa.getZoom(), 15));
+    $("form-ficha").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function leerFichaDelFormulario() {
@@ -1093,8 +1356,12 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     const inf = informeActual(); if (!inf) return false;
     const fichas = [...(inf.fichas || [])];
     const anterior = fichas[fichaSel] || {};
-    fichas[fichaSel] = { ...anterior, ...nuevaFicha, estado: nuevaFicha.estado || anterior.estado || "borrador", elementoId: nuevaFicha.elementoId !== undefined ? nuevaFicha.elementoId : (anterior.elementoId || null) };
-    await updateDoc(doc(db, COL_INFORMES, inf.id), { fichas });
+    fichas[fichaSel] = {
+      ...anterior, ...nuevaFicha,
+      estado: nuevaFicha.estado || anterior.estado || "borrador",
+      elementoId: nuevaFicha.elementoId !== undefined ? nuevaFicha.elementoId : (anterior.elementoId || null)
+    };
+    await guardarFichas(inf, fichas);
     return true;
   }
 
@@ -1124,35 +1391,9 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     const original = inf.fichas[fichaSel];
     if (original.elementoId) { msg.className = "mensaje error"; msg.textContent = "Esta ficha ya está publicada."; return; }
     if (!tieneUbicacion(f)) { msg.className = "mensaje error"; msg.textContent = "Ubica la ficha en el mapa antes de publicarla."; return; }
-
-    const elemento = {
-      tipo: f.tipo, forma: f.forma, nombre: f.nombre,
-      categoria: ETIQUETA_TIPO[f.tipo] || f.tipo,
-      descripcion: f.descripcion || null,
-      color: f.color || COLOR_NIVEL[f.nivel] || "#B3261E",
-      simbolo: null,
-      representacion: f.forma === "linea" ? (f.tipo === "ruta" ? "punteada" : "solida") : (f.forma === "zona" ? "relleno" : "circulo"),
-      subtipo: null,
-      nivel: f.nivel || null,
-      pagina: f.pagina || null,
-      danos: f.danos || null,
-      recomendaciones: f.recomendaciones || [],
-      fuente: inf.fuente || (inf.codigo ? "INGEMMET, Informe Técnico " + inf.codigo : null),
-      informeId: inf.id,
-      fichaIdx: fichaSel,
-      region: inf.ubicacion?.region || null,
-      provincia: inf.ubicacion?.provincia || null,
-      distrito: inf.ubicacion?.distrito || null,
-      anexo: f.anexo || null,
-      lat: f.forma === "linea" ? null : Number(f.lat),
-      lng: f.forma === "linea" ? null : Number(f.lng),
-      r: f.forma === "zona" ? 120 : null,
-      pts: f.forma === "linea" ? f.pts.map(p => ({ lat: p.lat, lng: p.lng })) : null,
-      creado: serverTimestamp()
-    };
     msg.className = "mensaje"; msg.textContent = "Publicando…";
     try {
-      const ref = await addDoc(collection(db, COL_ELEMENTOS), elemento);
+      const ref = await addDoc(collection(db, COL_ELEMENTOS), construirElemento(inf, { ...f, estado: "publicado" }, fichaSel));
       await guardarFichaEnInforme({ ...f, estado: "publicado", elementoId: ref.id });
       msg.className = "mensaje ok"; msg.textContent = "Publicada en el mapa.";
     } catch (err) { msg.className = "mensaje error"; msg.textContent = "No se pudo publicar. Revisa las reglas de Firestore."; }
@@ -1170,20 +1411,6 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
       await guardarFichaEnInforme({ ...f, estado: "aprobado", elementoId: null });
       msg.className = "mensaje ok"; msg.textContent = "Ficha quitada del mapa.";
     } catch (err) { msg.className = "mensaje error"; msg.textContent = "No se pudo quitar."; }
-  });
-
-  $("btn-eliminar-informe").addEventListener("click", async () => {
-    const inf = informeActual(); if (!inf) return;
-    if (!confirm("¿Eliminar el informe \"" + (inf.titulo || inf.codigo) + "\"? Sus fichas publicadas también se quitarán del mapa.")) return;
-    try {
-      for (const f of inf.fichas || []) if (f.elementoId) await deleteDoc(doc(db, COL_ELEMENTOS, f.elementoId));
-      await deleteDoc(doc(db, COL_INFORMES, inf.id));
-      informeSel = null; fichaSel = null; fichaBuffer = null;
-      $("detalle-informe").classList.add("oculto");
-      $("sin-informe").classList.remove("oculto");
-      mostrarFormularioFicha(false);
-      capaVista.clearLayers();
-    } catch (err) { alert("No se pudo eliminar el informe."); }
   });
 
   /* ====== IMPORTAR INFORME (JSON) ====== */
@@ -1246,23 +1473,16 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     } catch (err) { msg.className = "mensaje error"; msg.textContent = "No se pudo guardar el informe."; }
   });
 
-  /* ====== RENDER GENERAL Y SUSCRIPCIONES ====== */
-  function renderTodo() {
-    renderArbol();
-    renderListaInformes();
-    if (informeSel) renderListaFichas();
-  }
-
+  /* ====== SUSCRIPCIONES ====== */
   function escuchar() {
     desInformes = onSnapshot(query(collection(db, COL_INFORMES), orderBy("creado", "desc")), snap => {
       informesActuales = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      if (informeSel && !informeActual()) {
-        informeSel = null; fichaSel = null; fichaBuffer = null;
-        $("detalle-informe").classList.add("oculto");
-        $("sin-informe").classList.remove("oculto");
-        mostrarFormularioFicha(false);
+      if (lugarSel) {
+        if (informeSel && !informeActual()) { informeSel = null; fichaSel = null; fichaBuffer = null; mostrarFormularioFicha(false); }
+        renderDetalle();
+      } else {
+        renderListaLugares();
       }
-      renderTodo();
     }, () => {});
     desElementos = onSnapshot(query(collection(db, COL_ELEMENTOS), orderBy("creado", "desc")), snap => {
       elementosActuales = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -1290,7 +1510,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
   /* Estado inicial */
   reiniciarFormularioElemento();
   mostrarFormularioFicha(false);
-  renderTodo();
+  renderListaLugares();
   cambiarSeccion("informes");
 </script>
 </body>
