@@ -125,6 +125,15 @@
   .vacio { color: var(--tinta-suave); font-style: italic; }
   .codigo-ejemplo { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem; background: #FFFDF8; border: 1px solid var(--borde); border-radius: 6px; padding: .5rem; max-height: 200px; overflow: auto; white-space: pre; }
   ul.lista { list-style: none; padding: 0; margin: 0; }
+  .barra-herr { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; background: #EFE7D6; border: 1px solid var(--borde); border-radius: 8px; padding: .6rem .8rem; margin-bottom: 1rem; }
+  .barra-herr .titulo-herr { font-family: "Fraunces", Georgia, serif; font-weight: 800; margin-right: auto; }
+  .barra-herr button { background: #FFFDF8; color: var(--tinta); border-color: var(--borde); }
+  .barra-herr button.activo { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }
+  .barra-herr button.ok { background: var(--seguro); color: #fff; border-color: var(--seguro); }
+  .ed-item { display: flex; align-items: center; gap: .6rem; padding: .55rem .5rem; border-bottom: 1px solid var(--borde); cursor: pointer; border-radius: 6px; }
+  .ed-item:hover { background: #F7F1E4; }
+  .ed-item.sel { background: #EADFC9; }
+  .ed-swatch { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--borde); flex: 0 0 18px; }
 </style>
 </head>
 <body>
@@ -135,6 +144,7 @@
     <nav class="tabs" id="tabs">
       <button type="button" class="activo" data-seccion="informes">Lugares e informes</button>
       <button type="button" data-seccion="importar">Importar informe</button>
+      <button type="button" data-seccion="editor">Editor del mapa</button>
       <button type="button" data-seccion="elementos">Elementos</button>
     </nav>
     <div class="top-acc"><a href="index.html">Ver mapa público</a></div>
@@ -329,6 +339,48 @@
             </div>
             <p class="mensaje" id="msg-ficha" role="status"></p>
           </form>
+        </section>
+      </div>
+    </section>
+
+    <!-- ===================== EDITOR DEL MAPA ===================== -->
+    <section id="seccion-editor" class="oculto" aria-labelledby="t-editor-mapa">
+      <div class="barra-herr" role="toolbar" aria-label="Herramientas del mapa">
+        <span class="titulo-herr">Herramientas del mapa</span>
+        <button type="button" class="activo" data-herr="seleccionar">Seleccionar</button>
+        <button type="button" data-herr="mover">Mover</button>
+        <button type="button" class="ok" id="btn-editor-guardar" disabled>Guardar cambios</button>
+        <button type="button" class="secundario" id="btn-editor-descartar" disabled>Descartar</button>
+      </div>
+      <div class="rejilla">
+        <section class="tarjeta" aria-labelledby="t-editor-mapa">
+          <h2 id="t-editor-mapa">Elementos en el mapa</h2>
+          <p class="aviso">Haz clic en un círculo, punto o línea del mapa, o elige un nombre de la lista.</p>
+          <ul class="lista" id="lista-editor"></ul>
+        </section>
+        <section class="tarjeta" aria-labelledby="t-propiedades">
+          <h2 id="t-propiedades">Propiedades</h2>
+          <p class="vacio" id="ed-vacio">Selecciona un elemento para cambiar su color, tamaño o ubicación.</p>
+          <div id="ed-panel" class="oculto" style="display:grid;gap:.7rem">
+            <label>Nombre
+              <input type="text" id="ed-nombre" maxlength="100">
+            </label>
+            <div class="fila">
+              <label>Color
+                <input type="color" id="ed-color">
+              </label>
+              <label id="ed-radio-caja">Radio en metros
+                <input type="range" id="ed-radio" min="20" max="1000" step="10">
+                <span class="meta" id="ed-radio-val"></span>
+              </label>
+            </div>
+            <p class="meta" id="ed-pos"></p>
+            <p class="aviso" id="ed-ayuda"></p>
+            <div class="botones">
+              <button type="button" class="peligro" id="ed-eliminar">Eliminar del mapa</button>
+            </div>
+            <p class="mensaje" id="msg-editor" role="status"></p>
+          </div>
         </section>
       </div>
     </section>
@@ -613,6 +665,8 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
       else { $("f-lat").value = lat.toFixed(5); $("f-lng").value = lng.toFixed(5); }
       actualizarContador();
       refrescarVistaElemento();
+    } else if (seccionActual === "editor") {
+      if (herrEd === "mover" && elementoEd && elementoEd.forma !== "linea") moverEd(lat, lng);
     } else if (fichaBuffer && fichaBuffer.forma !== "linea") {
       fichaBuffer.lat = Number(lat.toFixed(5));
       fichaBuffer.lng = Number(lng.toFixed(5));
@@ -621,6 +675,12 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
       dibujarFichaBuffer();
     }
   });
+
+  /* ====== EDITOR DEL MAPA: estado ====== */
+  const capaEditor = L.layerGroup().addTo(mapa);
+  let elementoEd = null;     // copia editable del elemento seleccionado
+  let herrEd = "seleccionar";
+  let cambiosEd = false;
 
   function coordenadasValidas(lat, lng) {
     return Number.isFinite(lat) && Number.isFinite(lng) && lat >= -18 && lat <= -14 && lng >= -74 && lng <= -71;
@@ -634,6 +694,9 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     $("seccion-informes").classList.toggle("oculto", s !== "informes");
     $("seccion-importar").classList.toggle("oculto", s !== "importar");
     $("seccion-elementos").classList.toggle("oculto", s !== "elementos");
+    $("seccion-editor").classList.toggle("oculto", s !== "editor");
+    if (s === "editor") { dibujarEditor(); renderListaEditor(); }
+    else { capaEditor.clearLayers(); }
     $("mapa-card").classList.toggle("oculto", s === "importar" || (s === "informes" && !lugarSel));
     $("ayuda-mapa").textContent = s === "elementos"
       ? "Haz clic en el mapa para ubicar el elemento que estás editando."
@@ -894,6 +957,176 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
       ul.appendChild(li);
     });
   }
+
+  /* ====== EDITOR DEL MAPA ====== */
+  function dibujarEditor() {
+    capaEditor.clearLayers();
+    elementosActuales.forEach(el => {
+      const sel = !!(elementoEd && elementoEd.id === el.id);
+      const usar = sel && elementoEd ? elementoEd : el;
+      const color = usar.color || "#2A211B";
+      let capa = null;
+      if (Array.isArray(usar.pts)) {
+        capa = L.polyline(usar.pts.map(p => [p.lat, p.lng]), {
+          color, weight: sel ? 7 : 4, dashArray: usar.representacion === "punteada" ? "10 7" : null
+        });
+      } else if (usar.lat != null && usar.lng != null) {
+        if (usar.forma === "zona" || usar.r) {
+          capa = L.circle([usar.lat, usar.lng], {
+            radius: usar.r || 120, color, weight: sel ? 4 : 2, fillColor: color, fillOpacity: .3
+          });
+        } else {
+          capa = L.circleMarker([usar.lat, usar.lng], {
+            radius: sel ? 12 : 9, color: "#FFFFFF", weight: 2.5, fillColor: color, fillOpacity: 1
+          });
+        }
+      }
+      if (!capa) return;
+      capa.on("click", ev => { L.DomEvent.stopPropagation(ev); seleccionarEd(el.id); });
+      capa.addTo(capaEditor);
+    });
+  }
+
+  function renderListaEditor() {
+    const ul = $("lista-editor"); ul.textContent = "";
+    elementosActuales.forEach(el => {
+      const li = document.createElement("li");
+      li.className = "ed-item" + (elementoEd && elementoEd.id === el.id ? " sel" : "");
+      const sw = document.createElement("span"); sw.className = "ed-swatch"; sw.style.background = el.color || "#2A211B";
+      const t = document.createElement("span");
+      t.textContent = el.nombre + "  ·  " + etiquetaElemento(el);
+      li.appendChild(sw); li.appendChild(t);
+      li.addEventListener("click", () => seleccionarEd(el.id));
+      ul.appendChild(li);
+    });
+    if (!elementosActuales.length) {
+      const li = document.createElement("li"); li.className = "vacio"; li.textContent = "No hay elementos publicados.";
+      ul.appendChild(li);
+    }
+  }
+
+  function actualizarPanelEd() {
+    const hay = !!elementoEd;
+    $("ed-vacio").classList.toggle("oculto", hay);
+    $("ed-panel").classList.toggle("oculto", !hay);
+    $("btn-editor-guardar").disabled = !(hay && cambiosEd);
+    $("btn-editor-descartar").disabled = !(hay && cambiosEd);
+    if (!hay) return;
+    const esZona = elementoEd.forma === "zona" || (!!elementoEd.r && !Array.isArray(elementoEd.pts));
+    const esLinea = Array.isArray(elementoEd.pts);
+    $("ed-nombre").value = elementoEd.nombre || "";
+    $("ed-color").value = elementoEd.color || "#2A211B";
+    $("ed-radio").value = elementoEd.r || 120;
+    $("ed-radio-val").textContent = (elementoEd.r || 120) + " m";
+    $("ed-radio-caja").classList.toggle("oculto", !esZona);
+    $("ed-pos").textContent = esLinea
+      ? "Línea con " + elementoEd.pts.length + " puntos (se mueve desde la pestaña Elementos)."
+      : "Ubicación: " + Number(elementoEd.lat).toFixed(5) + ", " + Number(elementoEd.lng).toFixed(5);
+    $("ed-ayuda").textContent = !esLinea && herrEd === "mover"
+      ? "Haz clic en el mapa para mover este elemento al nuevo punto."
+      : "Cambia el color o el tamaño. Con la herramienta Mover puedes cambiar su ubicación.";
+  }
+
+  function seleccionarEd(id) {
+    const el = elementosActuales.find(e => e.id === id);
+    if (!el) return;
+    if (cambiosEd && !confirm("Hay cambios sin guardar. ¿Descartarlos y seleccionar otro elemento?")) return;
+    elementoEd = JSON.parse(JSON.stringify(el));
+    cambiosEd = false;
+    $("msg-editor").textContent = "";
+    dibujarEditor(); renderListaEditor(); actualizarPanelEd();
+  }
+
+  function marcarCambio() {
+    cambiosEd = true;
+    dibujarEditor(); renderListaEditor(); actualizarPanelEd();
+  }
+
+  function moverEd(lat, lng) {
+    elementoEd.lat = Number(lat.toFixed(5));
+    elementoEd.lng = Number(lng.toFixed(5));
+    marcarCambio();
+  }
+
+  $("ed-nombre").addEventListener("input", e => { if (elementoEd) { elementoEd.nombre = e.target.value.trim() || elementoEd.nombre; marcarCambio(); } });
+  $("ed-color").addEventListener("input", e => { if (elementoEd) { elementoEd.color = e.target.value; marcarCambio(); } });
+  $("ed-radio").addEventListener("input", e => {
+    if (!elementoEd) return;
+    elementoEd.r = Number(e.target.value);
+    $("ed-radio-val").textContent = elementoEd.r + " m";
+    marcarCambio();
+  });
+
+  document.querySelectorAll("[data-herr]").forEach(b => b.addEventListener("click", () => {
+    herrEd = b.dataset.herr;
+    document.querySelectorAll("[data-herr]").forEach(x => x.classList.toggle("activo", x === b));
+    actualizarPanelEd();
+  }));
+
+  $("btn-editor-descartar").addEventListener("click", () => {
+    if (!elementoEd) return;
+    const original = elementosActuales.find(e => e.id === elementoEd.id);
+    elementoEd = original ? JSON.parse(JSON.stringify(original)) : null;
+    cambiosEd = false;
+    dibujarEditor(); renderListaEditor(); actualizarPanelEd();
+  });
+
+  /* Guarda en el elemento del mapa y, si viene de un informe, también en su ficha */
+  $("btn-editor-guardar").addEventListener("click", async () => {
+    if (!elementoEd) return;
+    const msg = $("msg-editor");
+    const original = elementosActuales.find(e => e.id === elementoEd.id);
+    const esZona = elementoEd.forma === "zona" || (!!elementoEd.r && !Array.isArray(elementoEd.pts));
+    const cambios = {
+      nombre: elementoEd.nombre,
+      color: elementoEd.color,
+      lat: Array.isArray(elementoEd.pts) ? null : elementoEd.lat,
+      lng: Array.isArray(elementoEd.pts) ? null : elementoEd.lng,
+      r: esZona ? elementoEd.r : null,
+      actualizado: serverTimestamp()
+    };
+    msg.className = "mensaje"; msg.textContent = "Guardando…";
+    try {
+      await updateDoc(doc(db, COL_ELEMENTOS, elementoEd.id), cambios);
+      if (original && original.informeId) {
+        const inf = informesActuales.find(i => i.id === original.informeId);
+        if (inf && inf.fichas && inf.fichas[original.fichaIdx]) {
+          const fichas = [...inf.fichas];
+          const f = fichas[original.fichaIdx];
+          fichas[original.fichaIdx] = { ...f, nombre: cambios.nombre, color: cambios.color, lat: cambios.lat ?? f.lat, lng: cambios.lng ?? f.lng };
+          await updateDoc(doc(db, COL_INFORMES, inf.id), { fichas });
+        }
+      }
+      cambiosEd = false;
+      msg.className = "mensaje ok"; msg.textContent = "Cambios guardados. El mapa público se actualiza al recargarlo.";
+      actualizarPanelEd();
+    } catch (err) {
+      msg.className = "mensaje error"; msg.textContent = "No se pudieron guardar los cambios. Revisa las reglas de Firestore.";
+    }
+  });
+
+  $("ed-eliminar").addEventListener("click", async () => {
+    if (!elementoEd) return;
+    const msg = $("msg-editor");
+    if (!confirm("¿Eliminar \"" + elementoEd.nombre + "\" del mapa?")) return;
+    const original = elementosActuales.find(e => e.id === elementoEd.id);
+    try {
+      await deleteDoc(doc(db, COL_ELEMENTOS, elementoEd.id));
+      if (original && original.informeId) {
+        const inf = informesActuales.find(i => i.id === original.informeId);
+        if (inf && inf.fichas && inf.fichas[original.fichaIdx]) {
+          const fichas = [...inf.fichas];
+          fichas[original.fichaIdx] = { ...fichas[original.fichaIdx], estado: "aprobado", elementoId: null };
+          await updateDoc(doc(db, COL_INFORMES, inf.id), { fichas });
+        }
+      }
+      elementoEd = null; cambiosEd = false;
+      dibujarEditor(); renderListaEditor(); actualizarPanelEd();
+      msg.className = "mensaje ok"; msg.textContent = "Elemento eliminado.";
+    } catch (err) {
+      msg.className = "mensaje error"; msg.textContent = "No se pudo eliminar.";
+    }
+  });
 
   /* ====== LUGARES ====== */
   let desInformes = null, desElementos = null;
@@ -1596,6 +1829,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     desElementos = onSnapshot(query(collection(db, COL_ELEMENTOS), orderBy("creado", "desc")), snap => {
       elementosActuales = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       renderListaElementos();
+      if (seccionActual === "editor") { dibujarEditor(); renderListaEditor(); }
     }, () => {});
   }
 
