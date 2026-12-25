@@ -104,6 +104,21 @@
   }
   .escenario.panel-cerrado .alternar { right: 0; }
 
+  /* Barra que muestra el territorio del lugar elegido */
+  .barra-territorio {
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    z-index: 520; display: none; align-items: center; gap: 10px;
+    background: #FFFDF8; border: 1px solid #D9CBB4; border-radius: 10px;
+    padding: 8px 10px 8px 14px; box-shadow: 0 2px 10px rgba(0,0,0,.2);
+    font-weight: 600; max-width: 90%; font-size: .95rem;
+  }
+  .barra-territorio button { background: transparent; border: none; font-size: 16px; cursor: pointer; color: #2A211B; }
+  .etq {
+    background: rgba(255,253,248,.92); border: 1px solid #D9CBB4; border-radius: 4px;
+    padding: 1px 6px; font: 600 12px system-ui, sans-serif; color: #2A211B;
+    white-space: nowrap; box-shadow: 0 1px 3px rgba(0,0,0,.25);
+  }
+
   /* Buscador arriba a la izquierda */
   .buscador {
     position: absolute;
@@ -211,6 +226,11 @@
   <div class="buscador" id="buscador-caja">
     <input type="search" id="buscador" placeholder="Buscar departamento, provincia o anexo" autocomplete="off" aria-label="Buscar departamento, provincia o anexo" aria-controls="resultados-busqueda">
     <ul class="resultados-busqueda oculto" id="resultados-busqueda"></ul>
+  </div>
+
+  <div class="barra-territorio" id="barra-territorio" role="status" aria-live="polite">
+    <span id="territorio-ruta"></span>
+    <button type="button" id="territorio-cerrar" aria-label="Cerrar">✕</button>
   </div>
 
   <button class="alternar" id="btn-panel" type="button" aria-expanded="true" aria-controls="panel" aria-label="Ocultar panel de capas y leyenda">▶</button>
@@ -598,10 +618,23 @@
   // Solo se buscan departamento, provincia, distrito y anexos.
   // Las zonas, rutas y puntos de riesgo no aparecen en la búsqueda.
   function todosLosLugares() {
-    return [...LUGARES, ...ANEXOS];
+    const desdeFirebase = (window._lugaresFB || []).map(l => ({
+      tipo: String(l.tipo || "").toLowerCase(),
+      ruta: [l.region, l.provincia, l.distrito, l.anexo].filter(Boolean),
+      nombre: l.anexo || l.distrito || l.provincia || l.region,
+      lat: typeof l.lat === "number" ? l.lat : null,
+      lng: typeof l.lng === "number" ? l.lng : null,
+      zoom: l.anexo ? 15 : l.distrito ? 13 : l.provincia ? 10 : 8
+    })).filter(l => l.nombre);
+    return [...LUGARES, ...ANEXOS, ...desdeFirebase];
   }
 
   function irA(lugar) {
+    mostrarTerritorio(lugar);
+    if (lugar.lat == null || lugar.lng == null) {
+      alert("«" + lugar.nombre + "» todavía no tiene ubicación en el mapa.");
+      return;
+    }
     mapa.flyTo([lugar.lat, lugar.lng], lugar.zoom || 15);
     if (lugar.popup) {
       L.popup()
@@ -610,6 +643,65 @@
         .openOn(mapa);
     }
   }
+
+  /* ---- Territorio: barra superior + límite del lugar ---- */
+  let territorioLayer = null;
+  let etiquetasLayer = null;
+
+  function cerrarTerritorio() {
+    if (territorioLayer) { territorioLayer.remove(); territorioLayer = null; }
+    document.getElementById("barra-territorio").style.display = "none";
+  }
+  document.getElementById("territorio-cerrar").addEventListener("click", cerrarTerritorio);
+
+  async function mostrarTerritorio(lugar) {
+    const ruta = lugar.ruta && lugar.ruta.length ? lugar.ruta : [lugar.nombre];
+    const texto = document.getElementById("territorio-ruta");
+    document.getElementById("barra-territorio").style.display = "flex";
+    texto.textContent = "Territorio: " + ruta.join(" › ") + " · buscando límite…";
+    if (territorioLayer) { territorioLayer.remove(); territorioLayer = null; }
+    try {
+      const consulta = ruta.slice().reverse().join(", ") + ", Perú";
+      const url = "https://nominatim.openstreetmap.org/search?format=json&polygon_geojson=1&limit=1&countrycodes=pe&q=" + encodeURIComponent(consulta);
+      const res = await fetch(url);
+      const datos = await res.json();
+      const hit = datos.find(d => d.geojson && (d.geojson.type === "Polygon" || d.geojson.type === "MultiPolygon"));
+      if (!hit) { texto.textContent = "Territorio: " + ruta.join(" › ") + " · sin límite disponible"; return; }
+      territorioLayer = L.geoJSON(hit.geojson, {
+        style: { color: "#c8a34b", weight: 3, fillColor: "#c8a34b", fillOpacity: .15, dashArray: "6 4" }
+      }).addTo(mapa);
+      mapa.fitBounds(territorioLayer.getBounds(), { padding: [30, 30], maxZoom: 14 });
+      texto.textContent = "Territorio: " + ruta.join(" › ");
+    } catch (err) {
+      texto.textContent = "Territorio: " + ruta.join(" › ") + " · no se pudo cargar el límite";
+    }
+  }
+
+  /* ---- Etiquetas: nombre de todos los lugares con ubicación ---- */
+  function refrescarEtiquetas() {
+    if (!mapa) return;
+    if (etiquetasLayer) etiquetasLayer.remove();
+    etiquetasLayer = L.layerGroup();
+    const todos = [
+      ...LUGARES.map(l => ({ nombre: l.nombre, lat: l.lat, lng: l.lng })),
+      ...(window._lugaresFB || []).map(l => ({
+        nombre: l.anexo || l.distrito || l.provincia || l.region,
+        lat: l.lat, lng: l.lng
+      }))
+    ];
+    todos.forEach(l => {
+      if (typeof l.lat !== "number" || typeof l.lng !== "number" || !l.nombre) return;
+      const span = document.createElement("span");
+      span.className = "etq";
+      span.textContent = l.nombre;
+      L.marker([l.lat, l.lng], {
+        icon: L.divIcon({ className: "", html: span.outerHTML, iconAnchor: [0, 0] }),
+        interactive: false, keyboard: false
+      }).addTo(etiquetasLayer);
+    });
+    etiquetasLayer.addTo(mapa);
+  }
+  window.refrescarEtiquetas = refrescarEtiquetas;
 
   function configurarBuscador() {
     const input = document.getElementById("buscador");
@@ -667,7 +759,29 @@
 
   configurarBuscador();
   iniciarMapa();
+  refrescarEtiquetas();
 })();
+</script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const app = initializeApp({
+    apiKey: "AIzaSyBRIqQXrn_aKObnnTo9dGPXh0tK2cZ6FzQ",
+    authDomain: "mapa-427a3.firebaseapp.com",
+    projectId: "mapa-427a3",
+    storageBucket: "mapa-427a3.firebasestorage.app",
+    messagingSenderId: "514865875799",
+    appId: "1:514865875799:web:4f8eaa584e6fecf5498c12"
+  });
+  const db = getFirestore(app);
+
+  // Lugares importados desde el Excel: alimentan el buscador
+  window._lugaresFB = [];
+  onSnapshot(collection(db, "lugares"), snap => {
+    window._lugaresFB = snap.docs.map(d => d.data());
+    if (window.refrescarEtiquetas) window.refrescarEtiquetas();
+  }, () => {});
 </script>
 </body>
 </html>
