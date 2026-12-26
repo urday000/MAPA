@@ -192,11 +192,6 @@
           <button type="button" data-fl="anexo">Anexo</button>
           <button type="button" data-fl="otros">Otros</button>
         </div>
-        <div class="botones" style="margin-bottom:.75rem">
-          <button type="button" class="secundario" id="btn-importar-lugares">Importar lugares (Excel)</button>
-          <input type="file" id="archivo-lugares" accept=".xlsx,.xls,.csv" class="oculto">
-          <span class="meta" id="msg-lugares" role="status"></span>
-        </div>
         <div class="buscador-lugar">
           <input type="search" id="buscar-lugar" placeholder="Buscar región, provincia, distrito o anexo" aria-label="Buscar lugar">
         </div>
@@ -434,6 +429,16 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
         </label>
         <div class="botones" style="margin-top:.6rem"><button type="button" id="btn-importar">Importar como borrador</button></div>
         <p class="mensaje" id="msg-importar" role="status"></p>
+      </section>
+
+      <section class="tarjeta" style="margin-top:1rem" aria-labelledby="t-importar-lugares">
+        <h2 id="t-importar-lugares">Importar lugares (Excel)</h2>
+        <p class="aviso">Sube el archivo lugares_mapa_riesgos.xlsx. Los lugares repetidos no se duplican, y los que no tenían coordenadas se completan.</p>
+        <div class="botones">
+          <button type="button" id="btn-importar-lugares">Elegir archivo Excel</button>
+          <input type="file" id="archivo-lugares" accept=".xlsx,.xls,.csv" class="oculto">
+        </div>
+        <p class="mensaje" id="msg-lugares" role="status"></p>
       </section>
     </section>
 
