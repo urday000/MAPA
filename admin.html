@@ -186,6 +186,7 @@
         </div>
         <div class="botones" style="margin-bottom:.75rem">
           <button type="button" class="secundario" id="btn-importar-lugares">Importar lugares (Excel)</button>
+          <button type="button" class="secundario" id="btn-exportar-lugares">Exportar lugares (Excel)</button>
           <input type="file" id="archivo-lugares" accept=".xlsx,.xls,.csv" class="oculto">
           <span class="meta" id="msg-lugares" role="status"></span>
         </div>
@@ -239,6 +240,7 @@
               <button type="button" id="btn-sel-quitar" disabled>Quitar del mapa</button>
               <button type="button" class="peligro" id="btn-sel-eliminar" disabled>Eliminar seleccionadas</button>
               <button type="button" class="peligro" id="btn-eliminar-informe">Eliminar informe</button>
+              <button type="button" class="secundario" id="btn-exportar-fichas">Exportar informes y fichas (Excel)</button>
             </div>
           </div>
           <p class="resumen-sel" id="resumen-sel"></p>
@@ -543,6 +545,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
 
         <section class="tarjeta" aria-labelledby="t-lista">
           <h2 id="t-lista">Elementos publicados</h2>
+          <button type="button" class="secundario pequeno" id="btn-exportar-elementos" style="margin-bottom:.6rem">Exportar elementos (Excel)</button>
           <div class="botones" style="margin-bottom:.5rem" role="group" aria-label="Filtrar por tipo">
             <button type="button" class="secundario activo pequeno" data-filtro="todos">Todos</button>
             <button type="button" class="secundario pequeno" data-filtro="zona_segura">Seguras</button>
@@ -1301,8 +1304,9 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
       const libro = XLSX.read(await archivo.arrayBuffer(), { type: "array" });
       const hoja = libro.Sheets["Lugares"] || libro.Sheets[libro.SheetNames[0]];
       const filas = XLSX.utils.sheet_to_json(hoja, { defval: "" });
-      const existentes = new Set(lugaresDB.map(claveLugar));
+      const existentes = new Map(lugaresDB.map(l => [claveLugar(l), l]));
       const nuevos = [];
+      const actualizar = [];
       let omitidos = 0;
       filas.forEach(r => {
         const region = String(r["Región"] || "").trim();
@@ -1314,14 +1318,29 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
           distrito: String(r["Distrito"] || "").trim() || null,
           anexo: String(r["Anexo / sector"] || "").trim() || null,
           tipo,
-          ubigeo: String(r["Ubigeo"] || "").trim() || null
+          ubigeo: String(r["Ubigeo"] || "").trim() || null,
+          lat: Number(r["Latitud"]) || null,
+          lng: Number(r["Longitud"]) || null
         };
         const k = claveLugar(lugar);
-        if (existentes.has(k)) { omitidos++; return; }
-        existentes.add(k);
+        if (existentes.has(k)) {
+          const previo = existentes.get(k);
+          if (previo.id && lugar.lat && lugar.lng && (!previo.lat || !previo.lng)) actualizar.push({ id: previo.id, lat: lugar.lat, lng: lugar.lng });
+          else omitidos++;
+          return;
+        }
+        existentes.set(k, lugar);
         nuevos.push(lugar);
       });
-      if (!nuevos.length) { msg.textContent = "No hay lugares nuevos. Omitidos: " + omitidos + "."; return; }
+      if (actualizar.length) {
+        msg.textContent = "Completando coordenadas de " + actualizar.length + " lugares…";
+        for (const a of actualizar) await updateDoc(doc(db, COL_LUGARES, a.id), { lat: a.lat, lng: a.lng });
+      }
+      if (!nuevos.length) {
+        msg.className = "mensaje ok";
+        msg.textContent = (actualizar.length ? actualizar.length + " lugares con coordenadas completadas. " : "No hay lugares nuevos. ") + "Omitidos: " + omitidos + ".";
+        return;
+      }
       msg.textContent = "Guardando " + nuevos.length + " lugares…";
       for (let i = 0; i < nuevos.length; i += 25) {
         await Promise.all(nuevos.slice(i, i + 25).map(l => addDoc(collection(db, COL_LUGARES), { ...l, creado: serverTimestamp() })));
@@ -1862,6 +1881,85 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
       if (seccionActual === "editor") { dibujarEditor(); renderListaEditor(); }
     }, () => {});
   }
+
+  /* ====== EXPORTAR A EXCEL ====== */
+  const hoyTexto = () => new Date().toISOString().slice(0, 10);
+
+  function exportarExcel(archivo, hojas) {
+    if (typeof XLSX === "undefined") { alert("No se cargó la librería de Excel. Revisa tu conexión."); return; }
+    const libro = XLSX.utils.book_new();
+    hojas.forEach(h => {
+      const ws = XLSX.utils.json_to_sheet(h.filas.length ? h.filas : [{ aviso: "Sin datos" }]);
+      XLSX.utils.book_append_sheet(libro, ws, h.nombre.slice(0, 31));
+    });
+    XLSX.writeFile(libro, archivo);
+  }
+
+  $("btn-exportar-lugares").addEventListener("click", () => {
+    const filas = filasLugares().filter(f => f.lugar).map(f => ({
+      Nivel: ["", "Región", "Provincia", "Distrito", "Anexo"][f.nivel],
+      Región: f.lugar.region || "",
+      Provincia: f.lugar.provincia || "",
+      Distrito: f.lugar.distrito || "",
+      Anexo: f.lugar.anexo || "",
+      Informes: informesDelLugar(f.lugar).length
+    }));
+    exportarExcel("lugares_mapa_riesgos_" + hoyTexto() + ".xlsx", [{ nombre: "Lugares", filas }]);
+  });
+
+  $("btn-exportar-fichas").addEventListener("click", () => {
+    const informes = informesActuales.map(inf => ({
+      Código: inf.codigo || "",
+      Título: inf.titulo || "",
+      Entidad: inf.entidad || "",
+      Región: inf.ubicacion?.region || "",
+      Provincia: inf.ubicacion?.provincia || "",
+      Distrito: inf.ubicacion?.distrito || "",
+      Fecha: inf.fecha || "",
+      Fuente: inf.fuente || "",
+      Fichas: (inf.fichas || []).length,
+      Publicadas: (inf.fichas || []).filter(f => f.estado === "publicado").length
+    }));
+    const fichas = [];
+    informesActuales.forEach(inf => (inf.fichas || []).forEach(f => fichas.push({
+      Informe: inf.codigo || inf.titulo || "",
+      Ficha: f.nombre || "",
+      Anexo: f.anexo || "",
+      Tipo: ETIQUETA_TIPO[f.tipo] || f.tipo || "",
+      Nivel: f.nivel || "",
+      Estado: f.estado || "borrador",
+      Página: f.pagina || "",
+      Latitud: f.lat ?? "",
+      Longitud: f.lng ?? "",
+      Descripción: f.descripcion || "",
+      Daños: f.danos || "",
+      Recomendaciones: (f.recomendaciones || []).join("; ")
+    })));
+    exportarExcel("informes_y_fichas_" + hoyTexto() + ".xlsx", [
+      { nombre: "Informes", filas: informes },
+      { nombre: "Fichas", filas: fichas }
+    ]);
+  });
+
+  $("btn-exportar-elementos").addEventListener("click", () => {
+    const filas = elementosActuales.map(el => ({
+      Nombre: el.nombre || "",
+      Tipo: ETIQUETA_TIPO[el.tipo] || el.tipo || "",
+      Categoría: el.categoria || "",
+      Forma: el.forma || "",
+      Nivel: el.nivel || "",
+      Latitud: el.lat ?? "",
+      Longitud: el.lng ?? "",
+      Radio_m: el.r ?? "",
+      Color: el.color || "",
+      Región: el.region || "",
+      Provincia: el.provincia || "",
+      Distrito: el.distrito || "",
+      Anexo: el.anexo || "",
+      Desde_informe: el.informeId ? "Sí" : "No"
+    }));
+    exportarExcel("elementos_mapa_" + hoyTexto() + ".xlsx", [{ nombre: "Elementos", filas }]);
+  });
 
   /* ====== SESIÓN ====== */
   onAuthStateChanged(auth, user => {
