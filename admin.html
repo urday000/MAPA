@@ -169,6 +169,14 @@
     <!-- ===================== LUGARES E INFORMES ===================== -->
     <section id="seccion-informes" aria-labelledby="t-lugares">
 
+      <!-- Barra de herramientas de informes: exportación -->
+      <div class="barra-herr" role="toolbar" aria-label="Herramientas de informes">
+        <span class="titulo-herr">Informes</span>
+        <button type="button" class="secundario" id="btn-exportar-lugares">Exportar lugares (Excel)</button>
+        <button type="button" class="secundario" id="btn-exportar-fichas">Exportar informes y fichas (Excel)</button>
+        <button type="button" class="secundario" id="btn-exportar-elementos">Exportar elementos (Excel)</button>
+      </div>
+
       <!-- Vista 1: lista de lugares a pantalla completa -->
       <section id="vista-lista" class="tarjeta" aria-labelledby="t-lugares">
         <div class="cabecera-detalle">
@@ -186,7 +194,6 @@
         </div>
         <div class="botones" style="margin-bottom:.75rem">
           <button type="button" class="secundario" id="btn-importar-lugares">Importar lugares (Excel)</button>
-          <button type="button" class="secundario" id="btn-exportar-lugares">Exportar lugares (Excel)</button>
           <input type="file" id="archivo-lugares" accept=".xlsx,.xls,.csv" class="oculto">
           <span class="meta" id="msg-lugares" role="status"></span>
         </div>
@@ -240,7 +247,6 @@
               <button type="button" id="btn-sel-quitar" disabled>Quitar del mapa</button>
               <button type="button" class="peligro" id="btn-sel-eliminar" disabled>Eliminar seleccionadas</button>
               <button type="button" class="peligro" id="btn-eliminar-informe">Eliminar informe</button>
-              <button type="button" class="secundario" id="btn-exportar-fichas">Exportar informes y fichas (Excel)</button>
             </div>
           </div>
           <p class="resumen-sel" id="resumen-sel"></p>
@@ -545,7 +551,6 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
 
         <section class="tarjeta" aria-labelledby="t-lista">
           <h2 id="t-lista">Elementos publicados</h2>
-          <button type="button" class="secundario pequeno" id="btn-exportar-elementos" style="margin-bottom:.6rem">Exportar elementos (Excel)</button>
           <div class="botones" style="margin-bottom:.5rem" role="group" aria-label="Filtrar por tipo">
             <button type="button" class="secundario activo pequeno" data-filtro="todos">Todos</button>
             <button type="button" class="secundario pequeno" data-filtro="zona_segura">Seguras</button>
