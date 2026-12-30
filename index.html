@@ -159,13 +159,12 @@
   const CAPAS_DEFECTO = [
     { id: "huaico", nombre: "Huaicos", color: "#B3261E", icono: "", trazo: "zona", visible: true },
     { id: "inundacion", nombre: "Inundaciones", color: "#1F5F8B", icono: "", trazo: "zona", visible: true },
-    { id: "incendio", nombre: "Incendios", color: "#D9731A", icono: "", trazo: "zona", visible: true },
-    { id: "sismo", nombre: "Suelo y sismos", color: "#6B4C9A", icono: "", trazo: "zona", visible: true },
-    { id: "seguro", nombre: "Lugares seguros", color: "#2E7D4F", icono: "", trazo: "punto", visible: true },
-    { id: "ruta", nombre: "Rutas de escape", color: "#2A211B", icono: "", trazo: "linea", visible: true },
-    { id: "quebrada", nombre: "Quebradas", color: "#1F5F8B", icono: "", trazo: "linea", visible: true }
+    { id: "incendio", nombre: "Incendios forestales", color: "#D9731A", icono: "", trazo: "zona", visible: true },
+    { id: "sismo", nombre: "Sismos (suelo blando)", color: "#6B4C9A", icono: "", trazo: "zona", visible: true },
+    { id: "deslizamiento", nombre: "Deslizamientos", color: "#8D6E63", icono: "", trazo: "zona", visible: true },
+    { id: "helada", nombre: "Heladas", color: "#5B8DB8", icono: "", trazo: "zona", visible: true }
   ];
-  const SUBTIPO_A_CAPA = { general: "huaico", huaico: "huaico", inundacion: "inundacion", incendio: "incendio", sismo: "sismo" };
+  const SUBTIPO_A_CAPA = { general: "huaico", huaico: "huaico", inundacion: "inundacion", incendio: "incendio", sismo: "sismo", deslizamiento: "deslizamiento", helada: "helada" };
 
   /* Lugares que siempre aparecen en el buscador */
   const LUGARES = [
@@ -190,10 +189,7 @@
     const p = [ruta[0] || "", ruta[1] || "", ruta[2] || "", ruta[3] || ""];
     return p.join("|");
   }
-  function capasActivas() {
-    if (lugarActivo && leyendasMap[encodeURIComponent(lugarActivo)]) return leyendasMap[encodeURIComponent(lugarActivo)];
-    return capas;
-  }
+  function capasActivas() { return capas; }
   function nombreLeyendaActiva() {
     if (!lugarActivo) return "";
     return "Leyenda de: " + lugarActivo.split("|").filter(Boolean).join(" › ");
@@ -247,14 +243,23 @@
   new BotonUbicarme().addTo(mapa);
 
   /* ====== ELEMENTOS ====== */
+  /* Los desastres naturales son capas (iguales en todo el país).
+     Los demás elementos se muestran según la leyenda del lugar elegido. */
   function capaDe(el) {
-    if (el.capa && capasActivas().some(c => c.id === el.capa)) return el.capa;
-    if (el.tipo === "zona_segura") return "seguro";
-    if (el.tipo === "ruta") return "ruta";
-    if (el.tipo === "quebrada") return "quebrada";
     if (el.tipo === "peligro") return SUBTIPO_A_CAPA[el.subtipo] || "huaico";
-    const act = capasActivas();
-    return act.length ? act[0].id : null;
+    return "elementos";
+  }
+
+  function entradasLeyenda() {
+    if (lugarActivo && leyendasMap[encodeURIComponent(lugarActivo)]) return leyendasMap[encodeURIComponent(lugarActivo)];
+    return leyendasMap["GENERAL"] || [];
+  }
+
+  function entradaVisible(el) {
+    const ents = entradasLeyenda();
+    if (!ents.length) return true;
+    const cat = String(el.categoria || "").trim().toLowerCase();
+    return ents.some(e => String(e.nombre).trim().toLowerCase() === cat);
   }
 
   function contenidoPopup(el) {
@@ -307,7 +312,8 @@
       const id = capaDe(el);
       const grupo = grupos[id];
       if (!grupo) return;
-      const capa = capasActivas().find(c => c.id === id);
+      if (id === "elementos" && !entradaVisible(el)) return;
+      const capa = capas.find(c => c.id === id);
       const color = el.color || (capa && capa.color) || "#2A211B";
       const forma = crearFormaElemento(el, color);
       if (!forma) return;
@@ -316,15 +322,16 @@
     });
   }
 
-  /* ====== CAPAS: crear grupos, panel y leyenda ====== */
+  /* ====== CAPAS Y LEYENDA ====== */
   function reconstruirCapas() {
     Object.values(grupos).forEach(g => g.remove());
     grupos = {};
-    capasActivas().forEach(c => {
+    capas.forEach(c => {
       if (!(c.id in estadoVisible)) estadoVisible[c.id] = c.visible !== false;
       grupos[c.id] = L.layerGroup();
       if (estadoVisible[c.id]) grupos[c.id].addTo(mapa);
     });
+    grupos["elementos"] = L.layerGroup().addTo(mapa);
     document.getElementById("nombre-leyenda").textContent = nombreLeyendaActiva();
     document.getElementById("btn-leyenda-general").classList.toggle("oculto", !lugarActivo);
     renderPanelCapas();
@@ -335,7 +342,7 @@
   function renderPanelCapas() {
     const cont = document.getElementById("lista-capas");
     cont.textContent = "";
-    capasActivas().forEach(c => {
+    capas.forEach(c => {
       const label = document.createElement("label");
       label.className = "fila-capa";
       const chk = document.createElement("input");
@@ -350,31 +357,33 @@
       sw.className = "muestra";
       sw.style.background = c.color;
       const txt = document.createElement("span");
-      txt.textContent = (c.icono ? c.icono + " " : "") + c.nombre;
+      txt.textContent = c.nombre;
       label.appendChild(chk); label.appendChild(sw); label.appendChild(txt);
       cont.appendChild(label);
     });
   }
 
-  /* La leyenda muestra solo las capas activas */
+  /* La leyenda muestra las capas activas y los elementos del lugar elegido */
   function renderLeyenda() {
     const cont = document.getElementById("leyenda");
     cont.textContent = "";
-    const activas = capasActivas().filter(c => estadoVisible[c.id]);
-    if (!activas.length) {
+    const filas = [];
+    capas.filter(c => estadoVisible[c.id]).forEach(c => filas.push({ nombre: c.nombre, color: c.color, icono: c.icono, trazo: c.trazo }));
+    entradasLeyenda().forEach(e => filas.push({ nombre: e.nombre, color: e.color, icono: e.icono, trazo: e.trazo }));
+    if (!filas.length) {
       const p = document.createElement("p"); p.className = "leyenda-vacia";
       p.textContent = "Activa una capa para ver su leyenda.";
       cont.appendChild(p);
       return;
     }
-    activas.forEach(c => {
+    filas.forEach(f => {
       const fila = document.createElement("div"); fila.className = "fila-capa";
       const m = document.createElement("span");
-      m.className = "muestra" + (c.trazo === "linea" ? " linea" : c.trazo === "zona" ? " zona" : "");
-      if (c.trazo === "linea") m.style.borderTopColor = c.color; else m.style.background = c.color;
-      if (c.trazo === "punto" && c.icono) m.textContent = c.icono;
+      m.className = "muestra" + (f.trazo === "linea" ? " linea" : f.trazo === "zona" ? " zona" : "");
+      if (f.trazo === "linea") m.style.borderTopColor = f.color; else m.style.background = f.color;
+      if (f.trazo === "punto" && f.icono) m.textContent = f.icono;
       const t = document.createElement("span");
-      t.textContent = (c.icono && c.trazo !== "punto" ? c.icono + " " : "") + c.nombre;
+      t.textContent = (f.icono && f.trazo !== "punto" ? f.icono + " " : "") + f.nombre;
       fila.appendChild(m); fila.appendChild(t);
       cont.appendChild(fila);
     });

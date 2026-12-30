@@ -350,13 +350,13 @@
     <!-- ===================== CAPAS Y LEYENDA ===================== -->
     <section id="seccion-capas" class="oculto" aria-labelledby="t-capas-admin">
       <div class="barra-herr" role="toolbar" aria-label="Herramientas de capas">
-        <span class="titulo-herr">Capas y leyenda</span>
+        <span class="titulo-herr">Capas de desastres</span>
         <button type="button" id="btn-capa-nueva">+ Agregar capa</button>
         <button type="button" class="ok" id="btn-capas-guardar">Guardar capas</button>
       </div>
       <section class="tarjeta">
-        <h2 id="t-capas-admin">Capas del mapa público</h2>
-        <p class="aviso">Cada capa aparece como casilla en el mapa. Cuando está activa, su color, icono y tipo de trazo aparecen en la leyenda. Para asignar un elemento a una capa, usa el campo "Capa" en la pestaña Elementos.</p>
+        <h2 id="t-capas-admin">Capas de desastres naturales</h2>
+        <p class="aviso">Estas capas son las mismas para todo el país. Cada una aparece como casilla en el mapa público. Los elementos (puntos de encuentro, rutas, etc.) no crean capas: se registran en la leyenda del lugar desde la pestaña Elementos.</p>
         <div id="lista-capas-admin"></div>
         <p class="mensaje" id="msg-capas" role="status"></p>
       </section>
@@ -506,9 +506,6 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
                 <option value="incendio">Incendio</option>
                 <option value="sismo">Suelo blando / sismo</option>
               </select>
-            </label>
-            <label>Capa (en el mapa público)
-              <select id="f-capa"></select>
             </label>
             <label>Categoría (aparece en la leyenda)
               <input type="text" id="f-categoria" maxlength="40" placeholder="Ej. Punto de encuentro" required>
@@ -892,7 +889,6 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     $("f-subtipo").value = v.subtipo || "general";
     $("f-forma").value = v.forma || FORMA_POR_DEFECTO[$("f-tipo").value] || "zona";
     $("f-categoria").value = v.categoria || "";
-    $("f-capa").value = v.capa || "";
     $("f-nombre").value = v.nombre || "";
     $("f-simbolo").value = v.simbolo || "";
     $("f-color").value = v.color || "#2E7D4F";
@@ -966,7 +962,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
       simbolo: forma === "punto" && simboloElemento() ? simboloElemento() : null,
       representacion: $("f-representacion").value || null,
       subtipo: tipo === "peligro" ? $("f-subtipo").value : null,
-      capa: $("f-capa").value || null
+      lugarKey: leyendaLugarKey || "GENERAL"
     };
     if (esTrazoPuntos()) {
       if (forma === "linea" && puntos.length < 2) return error("Una línea necesita al menos 2 puntos.");
@@ -981,6 +977,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     try {
       if (editandoId) {
         await updateDoc(doc(db, COL_ELEMENTOS, editandoId), { ...el, actualizado: serverTimestamp() });
+        await registrarEnLeyenda(el.lugarKey, el);
         const previo = elementosActuales.find(e => e.id === editandoId);
         if (previo && previo.informeId) {
           const inf = informesActuales.find(i => i.id === previo.informeId);
@@ -993,7 +990,8 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
         msg.className = "mensaje ok"; msg.textContent = "Cambios guardados.";
       } else {
         await addDoc(collection(db, COL_ELEMENTOS), { ...el, creado: serverTimestamp() });
-        msg.className = "mensaje ok"; msg.textContent = "Elemento guardado.";
+        await registrarEnLeyenda(el.lugarKey, el);
+        msg.className = "mensaje ok"; msg.textContent = "Elemento guardado y registrado en la leyenda.";
       }
       reiniciarFormularioElemento();
     } catch (err) {
@@ -1023,7 +1021,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     cambiarSeccion("elementos");
     editandoId = el.id;
     cargarEnFormularioElemento({
-      tipo: el.tipo, subtipo: el.subtipo, forma: el.forma || FORMA_POR_DEFECTO[el.tipo], categoria: el.categoria, capa: el.capa,
+      tipo: el.tipo, subtipo: el.subtipo, forma: el.forma || FORMA_POR_DEFECTO[el.tipo], categoria: el.categoria,
       nombre: el.nombre, descripcion: el.descripcion, simbolo: el.simbolo, representacion: el.representacion,
       color: el.color, lat: el.lat, lng: el.lng, r: el.r, pts: el.pts
     });
@@ -1067,22 +1065,13 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
   const CAPAS_BASE_ADMIN = [
     { id: "huaico", nombre: "Huaicos", color: "#B3261E", icono: "", trazo: "zona", visible: true },
     { id: "inundacion", nombre: "Inundaciones", color: "#1F5F8B", icono: "", trazo: "zona", visible: true },
-    { id: "incendio", nombre: "Incendios", color: "#D9731A", icono: "", trazo: "zona", visible: true },
-    { id: "sismo", nombre: "Suelo y sismos", color: "#6B4C9A", icono: "", trazo: "zona", visible: true },
-    { id: "seguro", nombre: "Lugares seguros", color: "#2E7D4F", icono: "", trazo: "punto", visible: true },
-    { id: "ruta", nombre: "Rutas de escape", color: "#2A211B", icono: "", trazo: "linea", visible: true },
-    { id: "quebrada", nombre: "Quebradas", color: "#1F5F8B", icono: "", trazo: "linea", visible: true }
+    { id: "incendio", nombre: "Incendios forestales", color: "#D9731A", icono: "", trazo: "zona", visible: true },
+    { id: "sismo", nombre: "Sismos (suelo blando)", color: "#6B4C9A", icono: "", trazo: "zona", visible: true },
+    { id: "deslizamiento", nombre: "Deslizamientos", color: "#8D6E63", icono: "", trazo: "zona", visible: true },
+    { id: "helada", nombre: "Heladas", color: "#5B8DB8", icono: "", trazo: "zona", visible: true }
   ];
   let capasEdit = [];
 
-  function poblarSelectCapas() {
-    const sel = $("f-capa"); const previo = sel.value;
-    sel.textContent = "";
-    const auto = document.createElement("option"); auto.value = ""; auto.textContent = "Automática (según el tipo)";
-    sel.appendChild(auto);
-    capasEdit.forEach(c => { const o = document.createElement("option"); o.value = c.id; o.textContent = c.nombre; sel.appendChild(o); });
-    sel.value = capasEdit.some(c => c.id === previo) ? previo : "";
-  }
 
   function renderCapasAdmin(arr = capasEdit, contId = "lista-capas-admin") {
     const cont = $(contId); cont.textContent = "";
@@ -1093,7 +1082,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
 
       const nombre = document.createElement("input"); nombre.type = "text"; nombre.value = c.nombre; nombre.maxLength = 40;
       nombre.setAttribute("aria-label", "Nombre de la capa");
-      nombre.addEventListener("input", () => { c.nombre = nombre.value; poblarSelectCapas(); });
+      nombre.addEventListener("input", () => { c.nombre = nombre.value;  });
 
       const color = document.createElement("input"); color.type = "color"; color.value = c.color || "#6B4C9A";
       color.setAttribute("aria-label", "Color de la capa");
@@ -1121,14 +1110,14 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
 
       const subir = document.createElement("button"); subir.type = "button"; subir.className = "secundario pequeno"; subir.textContent = "↑";
       subir.disabled = i === 0; subir.setAttribute("aria-label", "Subir capa");
-      subir.addEventListener("click", () => { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; renderCapasAdmin(arr, contId); poblarSelectCapas(); });
+      subir.addEventListener("click", () => { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; renderCapasAdmin(arr, contId);  });
       const bajar = document.createElement("button"); bajar.type = "button"; bajar.className = "secundario pequeno"; bajar.textContent = "↓";
       bajar.disabled = i === arr.length - 1; bajar.setAttribute("aria-label", "Bajar capa");
-      bajar.addEventListener("click", () => { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; renderCapasAdmin(arr, contId); poblarSelectCapas(); });
+      bajar.addEventListener("click", () => { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; renderCapasAdmin(arr, contId);  });
       const quitar = document.createElement("button"); quitar.type = "button"; quitar.className = "peligro pequeno"; quitar.textContent = "Eliminar";
       quitar.addEventListener("click", () => {
         if (!confirm("¿Eliminar la capa \"" + c.nombre + "\"? Sus elementos pasarán a la asignación automática.")) return;
-        arr.splice(i, 1); renderCapasAdmin(arr, contId); poblarSelectCapas();
+        arr.splice(i, 1); renderCapasAdmin(arr, contId); 
       });
       bloqueAcc.appendChild(vis); bloqueAcc.appendChild(subir); bloqueAcc.appendChild(bajar); bloqueAcc.appendChild(quitar);
 
@@ -1140,7 +1129,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
 
   $("btn-capa-nueva").addEventListener("click", () => {
     capasEdit.push({ id: "capa_" + Date.now(), nombre: "Nueva capa", color: "#6B4C9A", icono: "", trazo: "punto", visible: true });
-    renderCapasAdmin(); poblarSelectCapas();
+    renderCapasAdmin(); 
   });
 
   $("btn-capas-guardar").addEventListener("click", async () => {
@@ -1164,14 +1153,14 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
   /* ====== LEYENDA POR LUGAR ====== */
   let leyendasAdmin = {};        // clave de lugar -> lista de capas
   let leyendaEdit = null;        // lista que se está editando (null = general)
-  let leyendaLugarKey = "";      // "" = leyenda general
+  let leyendaLugarKey = "GENERAL";  // "GENERAL" = leyenda general de todo el país
 
   const claveLugarAdmin = l => [l.region || "", l.provincia || "", l.distrito || "", l.anexo || ""].join("|");
 
   function llenarSelectLeyendas() {
     const sel = $("sel-leyenda-lugar"); const previo = sel.value;
     sel.textContent = "";
-    const general = document.createElement("option"); general.value = ""; general.textContent = "General (todo el mapa)";
+    const general = document.createElement("option"); general.value = "GENERAL"; general.textContent = "General (todo el país)";
     sel.appendChild(general);
     filasLugares().filter(f => f.lugar).forEach(f => {
       const o = document.createElement("option");
@@ -1184,26 +1173,35 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
 
   function elegirLeyenda(clave) {
     leyendaLugarKey = clave;
-    const aviso = $("aviso-leyenda");
     $("msg-leyenda").textContent = "";
-    if (!clave) {
-      leyendaEdit = null;
-      aviso.textContent = "Estás viendo la leyenda general. Se edita en la pestaña Capas y leyenda.";
-      $("lista-leyenda-admin").textContent = "";
-      return;
-    }
-    leyendaEdit = (leyendasAdmin[clave] || capasEdit).map(c => ({ ...c }));
-    aviso.textContent = leyendasAdmin[clave]
-      ? "Leyenda propia de este lugar. Cuando la guardes, el mapa público la mostrará al elegir este lugar."
-      : "Este lugar usa la leyenda general. Al guardar, se crea su leyenda propia.";
+    $("aviso-leyenda").textContent = clave === "GENERAL"
+      ? "Leyenda general: se usa en los lugares que no tienen leyenda propia."
+      : (leyendasAdmin[clave]
+          ? "Leyenda propia de este lugar. Al guardarla, el mapa la muestra al elegir este lugar."
+          : "Este lugar usa la leyenda general. Al guardar, se crea su leyenda propia.");
+    leyendaEdit = (leyendasAdmin[clave] || []).map(c => ({ ...c }));
     renderCapasAdmin(leyendaEdit, "lista-leyenda-admin");
   }
 
   $("sel-leyenda-lugar").addEventListener("change", e => elegirLeyenda(e.target.value));
 
+  /* Cada categoría de elemento se guarda en la leyenda del lugar elegido (no como capa) */
+  async function registrarEnLeyenda(clave, el) {
+    const nombre = String(el.categoria || el.nombre || "").trim();
+    if (!nombre) return;
+    const actual = leyendasAdmin[clave] || [];
+    if (actual.some(c => String(c.nombre).trim().toLowerCase() === nombre.toLowerCase())) return;
+    const lista = [...actual, {
+      id: "ent_" + Date.now(), nombre, color: el.color || "#2A211B", icono: el.simbolo || "",
+      trazo: el.forma === "linea" ? "linea" : el.forma === "punto" ? "punto" : "zona",
+      visible: true, orden: actual.length
+    }];
+    await setDoc(doc(db, "leyendas", encodeURIComponent(clave)), { lugarKey: clave, lista, actualizado: serverTimestamp() });
+  }
+
   $("btn-leyenda-guardar").addEventListener("click", async () => {
     const msg = $("msg-leyenda");
-    if (!leyendaLugarKey || !leyendaEdit) { msg.className = "mensaje error"; msg.textContent = "Elige un lugar para editar su leyenda."; return; }
+    if (!leyendaLugarKey || !leyendaEdit) { msg.className = "mensaje error"; msg.textContent = "Elige una leyenda para editar."; return; }
     if (leyendaEdit.some(c => !String(c.nombre || "").trim())) { msg.className = "mensaje error"; msg.textContent = "Todas las capas necesitan un nombre."; return; }
     msg.className = "mensaje"; msg.textContent = "Guardando…";
     try {
@@ -2121,7 +2119,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
         ? snap.data().lista.slice().sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0)).map(c => ({ ...c }))
         : CAPAS_BASE_ADMIN.map(c => ({ ...c }));
       renderCapasAdmin();
-      poblarSelectCapas();
+      
     }, () => {});
     onSnapshot(collection(db, "leyendas"), snap => {
       leyendasAdmin = {};
