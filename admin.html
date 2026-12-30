@@ -460,6 +460,18 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
 
     <!-- ===================== ELEMENTOS ===================== -->
     <section id="seccion-elementos" class="oculto" aria-labelledby="t-elementos">
+      <div class="barra-herr" role="toolbar" aria-label="Leyenda por lugar">
+        <span class="titulo-herr">Leyenda de:</span>
+        <select id="sel-leyenda-lugar" style="max-width:360px"></select>
+        <button type="button" class="ok" id="btn-leyenda-guardar">Guardar leyenda</button>
+        <button type="button" class="secundario" id="btn-leyenda-general">Quitar leyenda propia</button>
+      </div>
+      <section class="tarjeta" style="margin-bottom:1rem" aria-labelledby="t-leyenda-lugar">
+        <h2 id="t-leyenda-lugar">Leyenda del lugar</h2>
+        <p class="aviso" id="aviso-leyenda"></p>
+        <div id="lista-leyenda-admin"></div>
+        <p class="mensaje" id="msg-leyenda" role="status"></p>
+      </section>
       <div class="rejilla">
         <section class="tarjeta" aria-labelledby="t-nuevo">
           <h2 id="t-nuevo">Agregar o editar elemento</h2>
@@ -1072,10 +1084,10 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     sel.value = capasEdit.some(c => c.id === previo) ? previo : "";
   }
 
-  function renderCapasAdmin() {
-    const cont = $("lista-capas-admin"); cont.textContent = "";
-    if (!capasEdit.length) { cont.textContent = "No hay capas. Agrega una."; return; }
-    capasEdit.forEach((c, i) => {
+  function renderCapasAdmin(arr = capasEdit, contId = "lista-capas-admin") {
+    const cont = $(contId); cont.textContent = "";
+    if (!arr.length) { cont.textContent = "No hay capas. Agrega una."; return; }
+    arr.forEach((c, i) => {
       const fila = document.createElement("div");
       fila.style.cssText = "display:grid;grid-template-columns:1.6fr 64px 64px 110px;gap:.5rem;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--borde)";
 
@@ -1109,14 +1121,14 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
 
       const subir = document.createElement("button"); subir.type = "button"; subir.className = "secundario pequeno"; subir.textContent = "↑";
       subir.disabled = i === 0; subir.setAttribute("aria-label", "Subir capa");
-      subir.addEventListener("click", () => { [capasEdit[i - 1], capasEdit[i]] = [capasEdit[i], capasEdit[i - 1]]; renderCapasAdmin(); poblarSelectCapas(); });
+      subir.addEventListener("click", () => { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; renderCapasAdmin(arr, contId); poblarSelectCapas(); });
       const bajar = document.createElement("button"); bajar.type = "button"; bajar.className = "secundario pequeno"; bajar.textContent = "↓";
-      bajar.disabled = i === capasEdit.length - 1; bajar.setAttribute("aria-label", "Bajar capa");
-      bajar.addEventListener("click", () => { [capasEdit[i + 1], capasEdit[i]] = [capasEdit[i], capasEdit[i + 1]]; renderCapasAdmin(); poblarSelectCapas(); });
+      bajar.disabled = i === arr.length - 1; bajar.setAttribute("aria-label", "Bajar capa");
+      bajar.addEventListener("click", () => { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; renderCapasAdmin(arr, contId); poblarSelectCapas(); });
       const quitar = document.createElement("button"); quitar.type = "button"; quitar.className = "peligro pequeno"; quitar.textContent = "Eliminar";
       quitar.addEventListener("click", () => {
         if (!confirm("¿Eliminar la capa \"" + c.nombre + "\"? Sus elementos pasarán a la asignación automática.")) return;
-        capasEdit.splice(i, 1); renderCapasAdmin(); poblarSelectCapas();
+        arr.splice(i, 1); renderCapasAdmin(arr, contId); poblarSelectCapas();
       });
       bloqueAcc.appendChild(vis); bloqueAcc.appendChild(subir); bloqueAcc.appendChild(bajar); bloqueAcc.appendChild(quitar);
 
@@ -1146,6 +1158,79 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
       msg.className = "mensaje ok"; msg.textContent = "Capas guardadas. El mapa público se actualiza al instante.";
     } catch (err) {
       msg.className = "mensaje error"; msg.textContent = "No se pudieron guardar las capas. Revisa las reglas de Firestore.";
+    }
+  });
+
+  /* ====== LEYENDA POR LUGAR ====== */
+  let leyendasAdmin = {};        // clave de lugar -> lista de capas
+  let leyendaEdit = null;        // lista que se está editando (null = general)
+  let leyendaLugarKey = "";      // "" = leyenda general
+
+  const claveLugarAdmin = l => [l.region || "", l.provincia || "", l.distrito || "", l.anexo || ""].join("|");
+
+  function llenarSelectLeyendas() {
+    const sel = $("sel-leyenda-lugar"); const previo = sel.value;
+    sel.textContent = "";
+    const general = document.createElement("option"); general.value = ""; general.textContent = "General (todo el mapa)";
+    sel.appendChild(general);
+    filasLugares().filter(f => f.lugar).forEach(f => {
+      const o = document.createElement("option");
+      o.value = claveLugarAdmin(f.lugar);
+      o.textContent = "\u00A0".repeat((f.nivel - 1) * 3) + f.texto + (leyendasAdmin[claveLugarAdmin(f.lugar)] ? "  ✓" : "");
+      sel.appendChild(o);
+    });
+    sel.value = previo && [...sel.options].some(o => o.value === previo) ? previo : leyendaLugarKey;
+  }
+
+  function elegirLeyenda(clave) {
+    leyendaLugarKey = clave;
+    const aviso = $("aviso-leyenda");
+    $("msg-leyenda").textContent = "";
+    if (!clave) {
+      leyendaEdit = null;
+      aviso.textContent = "Estás viendo la leyenda general. Se edita en la pestaña Capas y leyenda.";
+      $("lista-leyenda-admin").textContent = "";
+      return;
+    }
+    leyendaEdit = (leyendasAdmin[clave] || capasEdit).map(c => ({ ...c }));
+    aviso.textContent = leyendasAdmin[clave]
+      ? "Leyenda propia de este lugar. Cuando la guardes, el mapa público la mostrará al elegir este lugar."
+      : "Este lugar usa la leyenda general. Al guardar, se crea su leyenda propia.";
+    renderCapasAdmin(leyendaEdit, "lista-leyenda-admin");
+  }
+
+  $("sel-leyenda-lugar").addEventListener("change", e => elegirLeyenda(e.target.value));
+
+  $("btn-leyenda-guardar").addEventListener("click", async () => {
+    const msg = $("msg-leyenda");
+    if (!leyendaLugarKey || !leyendaEdit) { msg.className = "mensaje error"; msg.textContent = "Elige un lugar para editar su leyenda."; return; }
+    if (leyendaEdit.some(c => !String(c.nombre || "").trim())) { msg.className = "mensaje error"; msg.textContent = "Todas las capas necesitan un nombre."; return; }
+    msg.className = "mensaje"; msg.textContent = "Guardando…";
+    try {
+      await setDoc(doc(db, "leyendas", encodeURIComponent(leyendaLugarKey)), {
+        lugarKey: leyendaLugarKey,
+        lista: leyendaEdit.map((c, i) => ({
+          id: c.id, nombre: String(c.nombre).trim(), color: c.color || "#6B4C9A",
+          icono: c.icono || "", trazo: c.trazo || "zona", visible: c.visible !== false, orden: i
+        })),
+        actualizado: serverTimestamp()
+      });
+      msg.className = "mensaje ok"; msg.textContent = "Leyenda guardada. El mapa la muestra al elegir este lugar.";
+    } catch (err) {
+      msg.className = "mensaje error"; msg.textContent = "No se pudo guardar. Revisa las reglas de Firestore.";
+    }
+  });
+
+  $("btn-leyenda-general").addEventListener("click", async () => {
+    const msg = $("msg-leyenda");
+    if (!leyendaLugarKey) return;
+    if (!leyendasAdmin[leyendaLugarKey]) { msg.className = "mensaje"; msg.textContent = "Este lugar ya usa la leyenda general."; return; }
+    if (!confirm("¿Quitar la leyenda propia de este lugar? Volverá a usar la leyenda general.")) return;
+    try {
+      await deleteDoc(doc(db, "leyendas", encodeURIComponent(leyendaLugarKey)));
+      msg.className = "mensaje ok"; msg.textContent = "Ahora este lugar usa la leyenda general.";
+    } catch (err) {
+      msg.className = "mensaje error"; msg.textContent = "No se pudo quitar la leyenda.";
     }
   });
 
@@ -1392,6 +1477,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
   function normalizar(t) { return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
 
   function renderListaLugares() {
+    if (typeof llenarSelectLeyendas === "function" && $("sel-leyenda-lugar")) llenarSelectLeyendas();
     const tbody = $("lista-lugares"); tbody.textContent = "";
     const filas = filasLugares();
     const buscado = normalizar(textoBusqueda.trim());
@@ -2036,6 +2122,12 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
         : CAPAS_BASE_ADMIN.map(c => ({ ...c }));
       renderCapasAdmin();
       poblarSelectCapas();
+    }, () => {});
+    onSnapshot(collection(db, "leyendas"), snap => {
+      leyendasAdmin = {};
+      snap.docs.forEach(d => { const data = d.data(); leyendasAdmin[data.lugarKey || decodeURIComponent(d.id)] = Array.isArray(data.lista) ? data.lista : []; });
+      llenarSelectLeyendas();
+      if (leyendaLugarKey && !leyendaEdit) elegirLeyenda(leyendaLugarKey);
     }, () => {});
     onSnapshot(collection(db, COL_LUGARES), snap => {
       lugaresDB = snap.docs.map(d => ({ id: d.id, ...d.data() }));

@@ -118,6 +118,8 @@
   <aside class="panel" id="panel" aria-label="Capas y leyenda">
     <section aria-labelledby="t-capas">
       <h2 id="t-capas">Capas</h2>
+      <p class="aviso" id="nombre-leyenda"></p>
+      <button type="button" id="btn-leyenda-general" class="oculto" style="margin:4px 0 8px;background:#EFE7D6;border:1px solid #D9CBB4;border-radius:8px;padding:6px 10px;cursor:pointer;font:600 13px system-ui,sans-serif">Ver leyenda general</button>
       <div id="lista-capas"></div>
     </section>
     <section aria-labelledby="t-leyenda">
@@ -167,9 +169,9 @@
 
   /* Lugares que siempre aparecen en el buscador */
   const LUGARES = [
-    { tipo: "departamento", nombre: "Arequipa", lat: -15.9, lng: -72.6, zoom: 8 },
-    { tipo: "provincia", nombre: "Castilla", lat: -16.0, lng: -72.6, zoom: 10 },
-    { tipo: "distrito", nombre: "Aplao", lat: -16.0747, lng: -72.4939, zoom: 15 }
+    { tipo: "departamento", nombre: "Arequipa", ruta: ["Arequipa"], lat: -15.9, lng: -72.6, zoom: 8 },
+    { tipo: "provincia", nombre: "Castilla", ruta: ["Arequipa", "Castilla"], lat: -16.0, lng: -72.6, zoom: 10 },
+    { tipo: "distrito", nombre: "Aplao", ruta: ["Arequipa", "Castilla", "Aplao"], lat: -16.0747, lng: -72.4939, zoom: 15 }
   ];
 
   /* ====== ESTADO ====== */
@@ -181,6 +183,26 @@
   let mapa = null;
   let territorioLayer = null;
   let etiquetasLayer = null;
+  let leyendasMap = {};         // clave de lugar codificada -> lista de capas
+  let lugarActivo = null;       // clave del lugar elegido en el buscador (null = leyenda general)
+
+  function claveDeRuta(ruta) {
+    const p = [ruta[0] || "", ruta[1] || "", ruta[2] || "", ruta[3] || ""];
+    return p.join("|");
+  }
+  function capasActivas() {
+    if (lugarActivo && leyendasMap[encodeURIComponent(lugarActivo)]) return leyendasMap[encodeURIComponent(lugarActivo)];
+    return capas;
+  }
+  function nombreLeyendaActiva() {
+    if (!lugarActivo) return "";
+    return "Leyenda de: " + lugarActivo.split("|").filter(Boolean).join(" › ");
+  }
+  function setLugarActivo(ruta) {
+    lugarActivo = ruta && ruta.length ? claveDeRuta(ruta) : null;
+    reconstruirCapas();
+  }
+  document.getElementById("btn-leyenda-general").addEventListener("click", () => setLugarActivo(null));
 
   /* ====== MAPA ====== */
   mapa = L.map("mapa", { zoomControl: false, maxZoom: 19 }).setView([-16.0747, -72.4939], 15);
@@ -226,12 +248,13 @@
 
   /* ====== ELEMENTOS ====== */
   function capaDe(el) {
-    if (el.capa && capas.some(c => c.id === el.capa)) return el.capa;
+    if (el.capa && capasActivas().some(c => c.id === el.capa)) return el.capa;
     if (el.tipo === "zona_segura") return "seguro";
     if (el.tipo === "ruta") return "ruta";
     if (el.tipo === "quebrada") return "quebrada";
     if (el.tipo === "peligro") return SUBTIPO_A_CAPA[el.subtipo] || "huaico";
-    return capas.length ? capas[0].id : null;
+    const act = capasActivas();
+    return act.length ? act[0].id : null;
   }
 
   function contenidoPopup(el) {
@@ -284,7 +307,7 @@
       const id = capaDe(el);
       const grupo = grupos[id];
       if (!grupo) return;
-      const capa = capas.find(c => c.id === id);
+      const capa = capasActivas().find(c => c.id === id);
       const color = el.color || (capa && capa.color) || "#2A211B";
       const forma = crearFormaElemento(el, color);
       if (!forma) return;
@@ -297,11 +320,13 @@
   function reconstruirCapas() {
     Object.values(grupos).forEach(g => g.remove());
     grupos = {};
-    capas.forEach(c => {
+    capasActivas().forEach(c => {
       if (!(c.id in estadoVisible)) estadoVisible[c.id] = c.visible !== false;
       grupos[c.id] = L.layerGroup();
       if (estadoVisible[c.id]) grupos[c.id].addTo(mapa);
     });
+    document.getElementById("nombre-leyenda").textContent = nombreLeyendaActiva();
+    document.getElementById("btn-leyenda-general").classList.toggle("oculto", !lugarActivo);
     renderPanelCapas();
     renderLeyenda();
     dibujarElementos();
@@ -310,7 +335,7 @@
   function renderPanelCapas() {
     const cont = document.getElementById("lista-capas");
     cont.textContent = "";
-    capas.forEach(c => {
+    capasActivas().forEach(c => {
       const label = document.createElement("label");
       label.className = "fila-capa";
       const chk = document.createElement("input");
@@ -335,7 +360,7 @@
   function renderLeyenda() {
     const cont = document.getElementById("leyenda");
     cont.textContent = "";
-    const activas = capas.filter(c => estadoVisible[c.id]);
+    const activas = capasActivas().filter(c => estadoVisible[c.id]);
     if (!activas.length) {
       const p = document.createElement("p"); p.className = "leyenda-vacia";
       p.textContent = "Activa una capa para ver su leyenda.";
@@ -450,6 +475,7 @@
   }
 
   function irA(lugar) {
+    setLugarActivo(lugar.ruta || [lugar.nombre]);
     mostrarTerritorio(lugar);
     if (lugar.lat == null || lugar.lng == null) {
       alert("«" + lugar.nombre + "» todavía no tiene ubicación en el mapa.");
@@ -488,6 +514,12 @@
   onSnapshot(collection(db, "elementos_mapa"), snap => {
     elementos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     dibujarElementos();
+  }, () => {});
+
+  onSnapshot(collection(db, "leyendas"), snap => {
+    leyendasMap = {};
+    snap.docs.forEach(d => { leyendasMap[d.id] = Array.isArray(d.data().lista) ? d.data().lista : []; });
+    reconstruirCapas();
   }, () => {});
 
   onSnapshot(collection(db, "lugares"), snap => {
