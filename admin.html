@@ -464,8 +464,8 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
         <section class="tarjeta" aria-labelledby="t-nuevo">
           <h2 id="t-nuevo">Agregar o editar elemento</h2>
           <form id="form-nuevo" autocomplete="off">
-            <label>Plantilla (opcional)
-              <select id="f-plantilla">
+            <label>Plantilla (obligatoria)
+              <select id="f-plantilla" required>
                 <option value="">Elegir una plantilla…</option>
                 <option value="punto_encuentro">Punto de encuentro</option>
                 <option value="puente">Puente o cruce</option>
@@ -496,6 +496,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
                   <option value="punto">Punto</option>
                   <option value="zona">Zona (círculo)</option>
                   <option value="linea">Línea (recorrido)</option>
+                  <option value="poligono">Polígono (área dibujada)</option>
                 </select>
               </label>
             </div>
@@ -561,6 +562,8 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
             <div id="grupo-puntos" class="bloque oculto">
               <span>Puntos del recorrido: <strong id="contador-puntos">0</strong> (mínimo 2)</span>
               <div class="botones">
+                <button type="button" class="secundario pequeno activo" id="btn-regla">📏 Regla (líneas rectas)</button>
+                <button type="button" class="secundario pequeno" id="btn-lapiz">✏️ Lápiz (dibujo libre)</button>
                 <button type="button" class="secundario pequeno" id="btn-deshacer">Quitar último punto</button>
                 <button type="button" class="secundario pequeno" id="btn-limpiar">Borrar todos</button>
               </div>
@@ -628,7 +631,8 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
   const REPRESENTACIONES = {
     punto: [["icono", "Icono con símbolo"], ["circulo", "Círculo de color"]],
     zona: [["relleno", "Área con relleno"]],
-    linea: [["solida", "Línea continua"], ["punteada", "Línea punteada"]]
+    linea: [["solida", "Línea continua"], ["punteada", "Línea punteada"]],
+    poligono: [["relleno", "Área con relleno"]]
   };
   const PLANTILLAS = {
     punto_encuentro: { tipo: "zona_segura", forma: "punto", categoria: "Punto de encuentro", simbolo: "🏫", representacion: "icono", color: "#2E7D4F" },
@@ -723,7 +727,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
   mapa.on("click", e => {
     const { lat, lng } = e.latlng;
     if (seccionActual === "elementos") {
-      if ($("f-forma").value === "linea") puntos.push({ lat, lng });
+      if (esTrazoPuntos()) { if (herrDibujo === "regla") puntos.push({ lat, lng }); }
       else { $("f-lat").value = lat.toFixed(5); $("f-lng").value = lng.toFixed(5); }
       actualizarContador();
       refrescarVistaElemento();
@@ -743,6 +747,38 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
   let elementoEd = null;     // copia editable del elemento seleccionado
   let herrEd = "seleccionar";
   let cambiosEd = false;
+
+  /* ====== DIBUJO: LÁPIZ Y REGLA ====== */
+  let herrDibujo = "regla";
+  let dibujandoLapiz = false;
+  const esTrazoPuntos = () => { const f = $("f-forma").value; return f === "linea" || f === "poligono"; };
+  function setHerrDibujo(h) {
+    herrDibujo = h;
+    $("btn-lapiz").classList.toggle("activo", h === "lapiz");
+    $("btn-regla").classList.toggle("activo", h === "regla");
+  }
+  $("btn-lapiz").addEventListener("click", () => setHerrDibujo("lapiz"));
+  $("btn-regla").addEventListener("click", () => setHerrDibujo("regla"));
+  function agregarPuntoLapiz(ll) {
+    puntos.push({ lat: Number(ll.lat.toFixed(5)), lng: Number(ll.lng.toFixed(5)) });
+    actualizarContador(); refrescarVistaElemento();
+  }
+  mapa.on("mousedown", e => {
+    if (seccionActual !== "elementos" || herrDibujo !== "lapiz" || !esTrazoPuntos()) return;
+    dibujandoLapiz = true;
+    mapa.dragging.disable();
+    agregarPuntoLapiz(e.latlng);
+  });
+  mapa.on("mousemove", e => {
+    if (!dibujandoLapiz) return;
+    const ult = puntos[puntos.length - 1];
+    if (!ult || mapa.latLngToContainerPoint(e.latlng).distanceTo(mapa.latLngToContainerPoint([ult.lat, ult.lng])) >= 8) agregarPuntoLapiz(e.latlng);
+  });
+  mapa.on("mouseup", () => {
+    if (!dibujandoLapiz) return;
+    dibujandoLapiz = false;
+    mapa.dragging.enable();
+  });
 
   function coordenadasValidas(lat, lng) {
     return Number.isFinite(lat) && Number.isFinite(lng) && lat >= -18 && lat <= -14 && lng >= -74 && lng <= -71;
@@ -789,9 +825,9 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     const forma = formaElemento();
     mostrarEl("grupo-subtipo", tipo === "peligro");
     mostrarEl("grupo-simbolo", forma === "punto");
-    mostrarEl("grupo-coords", forma !== "linea");
+    mostrarEl("grupo-coords", !esTrazoPuntos());
     mostrarEl("grupo-radio", forma === "zona");
-    mostrarEl("grupo-puntos", forma === "linea");
+    mostrarEl("grupo-puntos", esTrazoPuntos());
     poblarRepresentacion(forma, $("f-representacion").value);
     actualizarVistaLeyenda();
     refrescarVistaElemento();
@@ -842,9 +878,10 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     const forma = formaElemento();
     const color = colorElemento();
     const rep = $("f-representacion").value;
-    if (forma === "linea") {
+    if (esTrazoPuntos()) {
       if (puntos.length) {
-        L.polyline(puntos.map(p => [p.lat, p.lng]), { color, weight: 4, dashArray: rep === "punteada" ? "10 7" : null }).addTo(capaVista);
+        if (forma === "poligono" && puntos.length >= 3) L.polygon(puntos.map(p => [p.lat, p.lng]), { color, weight: 3, fillColor: color, fillOpacity: .3 }).addTo(capaVista);
+        else L.polyline(puntos.map(p => [p.lat, p.lng]), { color, weight: 4, dashArray: rep === "punteada" ? "10 7" : null }).addTo(capaVista);
         puntos.forEach(p => L.circleMarker([p.lat, p.lng], { radius: 4, color: "#FFF", weight: 1.5, fillColor: color, fillOpacity: 1 }).addTo(capaVista));
       }
     } else {
@@ -886,6 +923,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     cargarEnFormularioElemento({ tipo: "zona_segura", forma: "zona", categoria: "Zona segura", representacion: "relleno", color: "#2E7D4F" });
     $("f-plantilla").value = "";
     $("btn-guardar").textContent = "Guardar en el mapa";
+    $("f-plantilla").required = true;
     mostrarEl("btn-cancelar", false);
   }
 
@@ -907,7 +945,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
   $("f-plantilla").addEventListener("change", () => {
     const p = PLANTILLAS[$("f-plantilla").value];
     if (!p) return;
-    cargarEnFormularioElemento({ ...p, nombre: $("f-nombre").value, descripcion: $("f-descripcion").value, lat: $("f-lat").value || null, lng: $("f-lng").value || null, r: Number($("f-radio").value) });
+    cargarEnFormularioElemento({ ...p, nombre: $("f-plantilla").selectedOptions[0].textContent, descripcion: $("f-descripcion").value, lat: $("f-lat").value || null, lng: $("f-lng").value || null, r: Number($("f-radio").value) });
   });
 
   $("btn-deshacer").addEventListener("click", () => { puntos.pop(); actualizarContador(); refrescarVistaElemento(); });
@@ -923,6 +961,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     const categoria = $("f-categoria").value.trim(), nombre = $("f-nombre").value.trim();
     if (!categoria) return error("Escribe la categoría (aparece en la leyenda).");
     if (!nombre) return error("Escribe el nombre del elemento.");
+    if (!editandoId && !$("f-plantilla").value) return error("Elige una plantilla antes de guardar.");
 
     const el = {
       tipo, forma, categoria, nombre,
@@ -933,8 +972,9 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
       subtipo: tipo === "peligro" ? $("f-subtipo").value : null,
       capa: $("f-capa").value || null
     };
-    if (forma === "linea") {
-      if (puntos.length < 2) return error("Una línea necesita al menos 2 puntos.");
+    if (esTrazoPuntos()) {
+      if (forma === "linea" && puntos.length < 2) return error("Una línea necesita al menos 2 puntos.");
+      if (forma === "poligono" && puntos.length < 3) return error("Un polígono necesita al menos 3 puntos.");
       el.pts = puntos.map(p => ({ lat: p.lat, lng: p.lng })); el.lat = null; el.lng = null; el.r = null;
     } else {
       const lat = Number($("f-lat").value), lng = Number($("f-lng").value);
@@ -997,6 +1037,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
       color: el.color, lat: el.lat, lng: el.lng, r: el.r, pts: el.pts
     });
     $("btn-guardar").textContent = "Guardar cambios";
+    $("f-plantilla").required = false;
     mostrarEl("btn-cancelar", true);
     $("msg-nuevo").textContent = "Editando: " + el.nombre;
     $("msg-nuevo").className = "mensaje";
@@ -1138,7 +1179,9 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
       const usar = sel && elementoEd ? elementoEd : el;
       const color = usar.color || "#2A211B";
       let capa = null;
-      if (Array.isArray(usar.pts)) {
+      if (Array.isArray(usar.pts) && usar.forma === "poligono") {
+        capa = L.polygon(usar.pts.map(p => [p.lat, p.lng]), { color, weight: sel ? 4 : 2, fillColor: color, fillOpacity: .3 });
+      } else if (Array.isArray(usar.pts)) {
         capa = L.polyline(usar.pts.map(p => [p.lat, p.lng]), {
           color, weight: sel ? 7 : 4, dashArray: usar.representacion === "punteada" ? "10 7" : null
         });
