@@ -144,6 +144,7 @@
     <nav class="tabs" id="tabs">
       <button type="button" class="activo" data-seccion="informes">Lugares e informes</button>
       <button type="button" data-seccion="importar">Importar informe</button>
+      <button type="button" data-seccion="capas">Capas y leyenda</button>
       <button type="button" data-seccion="editor">Editor del mapa</button>
       <button type="button" data-seccion="elementos">Elementos</button>
     </nav>
@@ -346,6 +347,21 @@
       </div>
     </section>
 
+    <!-- ===================== CAPAS Y LEYENDA ===================== -->
+    <section id="seccion-capas" class="oculto" aria-labelledby="t-capas-admin">
+      <div class="barra-herr" role="toolbar" aria-label="Herramientas de capas">
+        <span class="titulo-herr">Capas y leyenda</span>
+        <button type="button" id="btn-capa-nueva">+ Agregar capa</button>
+        <button type="button" class="ok" id="btn-capas-guardar">Guardar capas</button>
+      </div>
+      <section class="tarjeta">
+        <h2 id="t-capas-admin">Capas del mapa público</h2>
+        <p class="aviso">Cada capa aparece como casilla en el mapa. Cuando está activa, su color, icono y tipo de trazo aparecen en la leyenda. Para asignar un elemento a una capa, usa el campo "Capa" en la pestaña Elementos.</p>
+        <div id="lista-capas-admin"></div>
+        <p class="mensaje" id="msg-capas" role="status"></p>
+      </section>
+    </section>
+
     <!-- ===================== EDITOR DEL MAPA ===================== -->
     <section id="seccion-editor" class="oculto" aria-labelledby="t-editor-mapa">
       <div class="barra-herr" role="toolbar" aria-label="Herramientas del mapa">
@@ -492,6 +508,9 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
                 <option value="sismo">Suelo blando / sismo</option>
               </select>
             </label>
+            <label>Capa (en el mapa público)
+              <select id="f-capa"></select>
+            </label>
             <label>Categoría (aparece en la leyenda)
               <input type="text" id="f-categoria" maxlength="40" placeholder="Ej. Punto de encuentro" required>
             </label>
@@ -578,7 +597,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import {
-    getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp
+    getFirestore, collection, addDoc, setDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   /* ====== FIREBASE ====== */
@@ -738,9 +757,10 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     $("seccion-importar").classList.toggle("oculto", s !== "importar");
     $("seccion-elementos").classList.toggle("oculto", s !== "elementos");
     $("seccion-editor").classList.toggle("oculto", s !== "editor");
+    $("seccion-capas").classList.toggle("oculto", s !== "capas");
     if (s === "editor") { dibujarEditor(); renderListaEditor(); }
     else { capaEditor.clearLayers(); }
-    $("mapa-card").classList.toggle("oculto", s === "importar" || (s === "informes" && !lugarSel));
+    $("mapa-card").classList.toggle("oculto", s === "importar" || s === "capas" || (s === "informes" && !lugarSel));
     $("ayuda-mapa").textContent = s === "elementos"
       ? "Haz clic en el mapa para ubicar el elemento que estás editando."
       : "Elige una ficha y haz clic en el mapa para ubicarla (si es punto o zona).";
@@ -846,6 +866,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     $("f-subtipo").value = v.subtipo || "general";
     $("f-forma").value = v.forma || FORMA_POR_DEFECTO[$("f-tipo").value] || "zona";
     $("f-categoria").value = v.categoria || "";
+    $("f-capa").value = v.capa || "";
     $("f-nombre").value = v.nombre || "";
     $("f-descripcion").value = v.descripcion || "";
     $("f-simbolo").value = v.simbolo || "";
@@ -909,7 +930,8 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
       color: colorElemento(),
       simbolo: forma === "punto" && simboloElemento() ? simboloElemento() : null,
       representacion: $("f-representacion").value || null,
-      subtipo: tipo === "peligro" ? $("f-subtipo").value : null
+      subtipo: tipo === "peligro" ? $("f-subtipo").value : null,
+      capa: $("f-capa").value || null
     };
     if (forma === "linea") {
       if (puntos.length < 2) return error("Una línea necesita al menos 2 puntos.");
@@ -961,7 +983,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     cambiarSeccion("elementos");
     editandoId = el.id;
     cargarEnFormularioElemento({
-      tipo: el.tipo, subtipo: el.subtipo, forma: el.forma || FORMA_POR_DEFECTO[el.tipo], categoria: el.categoria,
+      tipo: el.tipo, subtipo: el.subtipo, forma: el.forma || FORMA_POR_DEFECTO[el.tipo], categoria: el.categoria, capa: el.capa,
       nombre: el.nombre, descripcion: el.descripcion, simbolo: el.simbolo, representacion: el.representacion,
       color: el.color, lat: el.lat, lng: el.lng, r: el.r, pts: el.pts
     });
@@ -1000,6 +1022,104 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
       ul.appendChild(li);
     });
   }
+
+  /* ====== CAPAS Y LEYENDA ====== */
+  const CAPAS_BASE_ADMIN = [
+    { id: "huaico", nombre: "Huaicos", color: "#B3261E", icono: "", trazo: "zona", visible: true },
+    { id: "inundacion", nombre: "Inundaciones", color: "#1F5F8B", icono: "", trazo: "zona", visible: true },
+    { id: "incendio", nombre: "Incendios", color: "#D9731A", icono: "", trazo: "zona", visible: true },
+    { id: "sismo", nombre: "Suelo y sismos", color: "#6B4C9A", icono: "", trazo: "zona", visible: true },
+    { id: "seguro", nombre: "Lugares seguros", color: "#2E7D4F", icono: "", trazo: "punto", visible: true },
+    { id: "ruta", nombre: "Rutas de escape", color: "#2A211B", icono: "", trazo: "linea", visible: true },
+    { id: "quebrada", nombre: "Quebradas", color: "#1F5F8B", icono: "", trazo: "linea", visible: true }
+  ];
+  let capasEdit = [];
+
+  function poblarSelectCapas() {
+    const sel = $("f-capa"); const previo = sel.value;
+    sel.textContent = "";
+    const auto = document.createElement("option"); auto.value = ""; auto.textContent = "Automática (según el tipo)";
+    sel.appendChild(auto);
+    capasEdit.forEach(c => { const o = document.createElement("option"); o.value = c.id; o.textContent = c.nombre; sel.appendChild(o); });
+    sel.value = capasEdit.some(c => c.id === previo) ? previo : "";
+  }
+
+  function renderCapasAdmin() {
+    const cont = $("lista-capas-admin"); cont.textContent = "";
+    if (!capasEdit.length) { cont.textContent = "No hay capas. Agrega una."; return; }
+    capasEdit.forEach((c, i) => {
+      const fila = document.createElement("div");
+      fila.style.cssText = "display:grid;grid-template-columns:1.6fr 64px 64px 110px;gap:.5rem;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--borde)";
+
+      const nombre = document.createElement("input"); nombre.type = "text"; nombre.value = c.nombre; nombre.maxLength = 40;
+      nombre.setAttribute("aria-label", "Nombre de la capa");
+      nombre.addEventListener("input", () => { c.nombre = nombre.value; poblarSelectCapas(); });
+
+      const color = document.createElement("input"); color.type = "color"; color.value = c.color || "#6B4C9A";
+      color.setAttribute("aria-label", "Color de la capa");
+      color.addEventListener("input", () => { c.color = color.value; });
+
+      const icono = document.createElement("input"); icono.type = "text"; icono.value = c.icono || ""; icono.maxLength = 4;
+      icono.placeholder = "Icono"; icono.setAttribute("aria-label", "Icono de la capa");
+      icono.addEventListener("input", () => { c.icono = icono.value; });
+
+      const trazo = document.createElement("select");
+      [["zona", "Área"], ["punto", "Punto"], ["linea", "Línea"]].forEach(([v, t]) => {
+        const o = document.createElement("option"); o.value = v; o.textContent = t; trazo.appendChild(o);
+      });
+      trazo.value = c.trazo || "zona";
+      trazo.setAttribute("aria-label", "Tipo de trazo");
+      trazo.addEventListener("change", () => { c.trazo = trazo.value; });
+
+      const bloqueAcc = document.createElement("div");
+      bloqueAcc.style.cssText = "grid-column:1 / -1;display:flex;gap:.4rem;flex-wrap:wrap;align-items:center";
+      const vis = document.createElement("label");
+      vis.style.cssText = "display:flex;gap:.3rem;align-items:center;font-size:.9rem";
+      const chk = document.createElement("input"); chk.type = "checkbox"; chk.checked = c.visible !== false;
+      chk.addEventListener("change", () => { c.visible = chk.checked; });
+      vis.appendChild(chk); vis.appendChild(document.createTextNode("Visible al abrir el mapa"));
+
+      const subir = document.createElement("button"); subir.type = "button"; subir.className = "secundario pequeno"; subir.textContent = "↑";
+      subir.disabled = i === 0; subir.setAttribute("aria-label", "Subir capa");
+      subir.addEventListener("click", () => { [capasEdit[i - 1], capasEdit[i]] = [capasEdit[i], capasEdit[i - 1]]; renderCapasAdmin(); poblarSelectCapas(); });
+      const bajar = document.createElement("button"); bajar.type = "button"; bajar.className = "secundario pequeno"; bajar.textContent = "↓";
+      bajar.disabled = i === capasEdit.length - 1; bajar.setAttribute("aria-label", "Bajar capa");
+      bajar.addEventListener("click", () => { [capasEdit[i + 1], capasEdit[i]] = [capasEdit[i], capasEdit[i + 1]]; renderCapasAdmin(); poblarSelectCapas(); });
+      const quitar = document.createElement("button"); quitar.type = "button"; quitar.className = "peligro pequeno"; quitar.textContent = "Eliminar";
+      quitar.addEventListener("click", () => {
+        if (!confirm("¿Eliminar la capa \"" + c.nombre + "\"? Sus elementos pasarán a la asignación automática.")) return;
+        capasEdit.splice(i, 1); renderCapasAdmin(); poblarSelectCapas();
+      });
+      bloqueAcc.appendChild(vis); bloqueAcc.appendChild(subir); bloqueAcc.appendChild(bajar); bloqueAcc.appendChild(quitar);
+
+      fila.appendChild(nombre); fila.appendChild(color); fila.appendChild(icono); fila.appendChild(trazo);
+      fila.appendChild(bloqueAcc);
+      cont.appendChild(fila);
+    });
+  }
+
+  $("btn-capa-nueva").addEventListener("click", () => {
+    capasEdit.push({ id: "capa_" + Date.now(), nombre: "Nueva capa", color: "#6B4C9A", icono: "", trazo: "punto", visible: true });
+    renderCapasAdmin(); poblarSelectCapas();
+  });
+
+  $("btn-capas-guardar").addEventListener("click", async () => {
+    const msg = $("msg-capas");
+    if (capasEdit.some(c => !String(c.nombre || "").trim())) { msg.className = "mensaje error"; msg.textContent = "Todas las capas necesitan un nombre."; return; }
+    msg.className = "mensaje"; msg.textContent = "Guardando…";
+    try {
+      await setDoc(doc(db, "configuracion", "capas"), {
+        lista: capasEdit.map((c, i) => ({
+          id: c.id, nombre: String(c.nombre).trim(), color: c.color || "#6B4C9A",
+          icono: c.icono || "", trazo: c.trazo || "zona", visible: c.visible !== false, orden: i
+        })),
+        actualizado: serverTimestamp()
+      });
+      msg.className = "mensaje ok"; msg.textContent = "Capas guardadas. El mapa público se actualiza al instante.";
+    } catch (err) {
+      msg.className = "mensaje error"; msg.textContent = "No se pudieron guardar las capas. Revisa las reglas de Firestore.";
+    }
+  });
 
   /* ====== EDITOR DEL MAPA ====== */
   function dibujarEditor() {
@@ -1879,6 +1999,13 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
       } else {
         renderListaLugares();
       }
+    }, () => {});
+    onSnapshot(doc(db, "configuracion", "capas"), snap => {
+      capasEdit = snap.exists() && Array.isArray(snap.data().lista)
+        ? snap.data().lista.slice().sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0)).map(c => ({ ...c }))
+        : CAPAS_BASE_ADMIN.map(c => ({ ...c }));
+      renderCapasAdmin();
+      poblarSelectCapas();
     }, () => {});
     onSnapshot(collection(db, COL_LUGARES), snap => {
       lugaresDB = snap.docs.map(d => ({ id: d.id, ...d.data() }));
