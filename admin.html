@@ -464,22 +464,9 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
         <section class="tarjeta" aria-labelledby="t-nuevo">
           <h2 id="t-nuevo">Agregar o editar elemento</h2>
           <form id="form-nuevo" autocomplete="off">
-            <label>Plantilla (obligatoria)
-              <select id="f-plantilla" required>
-                <option value="">Elegir una plantilla…</option>
-                <option value="punto_encuentro">Punto de encuentro</option>
-                <option value="puente">Puente o cruce</option>
-                <option value="posta">Posta de salud</option>
-                <option value="bomberos">Bomberos</option>
-                <option value="policia">Policía</option>
-                <option value="municipio">Municipalidad</option>
-                <option value="albergue">Albergue o acopio</option>
-                <option value="agua">Agua o grifo</option>
-                <option value="ruta">Ruta de evacuación</option>
-                <option value="quebrada">Quebrada</option>
-                <option value="peligro">Zona de peligro</option>
-                <option value="zona_segura">Zona segura</option>
-              </select>
+            <label>Plantilla y nombre del elemento (obligatorio)
+              <input type="text" id="f-nombre" list="lista-plantillas" maxlength="80" placeholder="Elige o escribe la plantilla" required>
+              <datalist id="lista-plantillas"></datalist>
             </label>
             <div class="fila">
               <label>Tipo
@@ -494,7 +481,6 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
               <label>Forma
                 <select id="f-forma">
                   <option value="punto">Punto</option>
-                  <option value="zona">Zona (círculo)</option>
                   <option value="linea">Línea (recorrido)</option>
                   <option value="poligono">Polígono (área dibujada)</option>
                 </select>
@@ -514,12 +500,6 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
             </label>
             <label>Categoría (aparece en la leyenda)
               <input type="text" id="f-categoria" maxlength="40" placeholder="Ej. Punto de encuentro" required>
-            </label>
-            <label>Nombre del elemento
-              <input type="text" id="f-nombre" maxlength="80" required>
-            </label>
-            <label>Descripción (opcional)
-              <textarea id="f-descripcion" maxlength="300"></textarea>
             </label>
             <div class="fila">
               <label id="grupo-simbolo">Símbolo
@@ -556,9 +536,6 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
                 <input type="number" id="f-lng" step="0.00001">
               </label>
             </div>
-            <label id="grupo-radio">Radio en metros (20 a 1000)
-              <input type="number" id="f-radio" min="20" max="1000" value="120">
-            </label>
             <div id="grupo-puntos" class="bloque oculto">
               <span>Puntos del recorrido: <strong id="contador-puntos">0</strong> (mínimo 2)</span>
               <div class="botones">
@@ -624,7 +601,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
   const TIPOS_VALIDOS = ["zona_segura", "peligro", "ruta", "quebrada", "otro"];
   const FORMAS_VALIDAS = ["punto", "zona", "linea"];
   const ETIQUETA_TIPO = { zona_segura: "Zona segura", peligro: "Zona de peligro", ruta: "Ruta de evacuación", quebrada: "Quebrada", otro: "Otro elemento" };
-  const FORMA_POR_DEFECTO = { zona_segura: "zona", peligro: "zona", ruta: "linea", quebrada: "linea", otro: "punto" };
+  const FORMA_POR_DEFECTO = { zona_segura: "poligono", peligro: "poligono", ruta: "linea", quebrada: "linea", otro: "punto" };
   const COLOR_NIVEL = { "muy alto": "#B3261E", "alto": "#D9731A", "medio": "#C9A227", "bajo": "#2E7D4F" };
   const COLOR_PELIGRO = { general: "#B3261E", huaico: "#B3261E", inundacion: "#1F5F8B", incendio: "#D9731A", sismo: "#6B4C9A" };
   const ETIQUETA_PELIGRO = { general: "General", huaico: "Huaico", inundacion: "Inundación", incendio: "Incendio", sismo: "Suelo blando / sismo" };
@@ -633,6 +610,12 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     zona: [["relleno", "Área con relleno"]],
     linea: [["solida", "Línea continua"], ["punteada", "Línea punteada"]],
     poligono: [["relleno", "Área con relleno"]]
+  };
+  const PLANTILLA_LABEL = {
+    punto_encuentro: "Punto de encuentro", puente: "Puente o cruce", posta: "Posta de salud",
+    bomberos: "Bomberos", policia: "Policía", municipio: "Municipalidad", albergue: "Albergue o acopio",
+    agua: "Agua o grifo", ruta: "Ruta de evacuación", quebrada: "Quebrada",
+    peligro: "Zona de peligro", zona_segura: "Zona segura"
   };
   const PLANTILLAS = {
     punto_encuentro: { tipo: "zona_segura", forma: "punto", categoria: "Punto de encuentro", simbolo: "🏫", representacion: "icono", color: "#2E7D4F" },
@@ -645,8 +628,8 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     agua: { tipo: "otro", forma: "punto", categoria: "Agua o grifo", simbolo: "🚰", representacion: "icono", color: "#0288D1" },
     ruta: { tipo: "ruta", forma: "linea", categoria: "Ruta de evacuación", simbolo: "🏃", representacion: "punteada", color: "#2A211B" },
     quebrada: { tipo: "quebrada", forma: "linea", categoria: "Quebrada", simbolo: "💧", representacion: "solida", color: "#1F5F8B" },
-    peligro: { tipo: "peligro", forma: "zona", categoria: "Zona de peligro", subtipo: "huaico", simbolo: "⚠️", representacion: "relleno", color: "#B3261E" },
-    zona_segura: { tipo: "zona_segura", forma: "zona", categoria: "Zona segura", simbolo: "", representacion: "relleno", color: "#2E7D4F" }
+    peligro: { tipo: "peligro", forma: "poligono", categoria: "Zona de peligro", subtipo: "huaico", simbolo: "⚠️", representacion: "relleno", color: "#B3261E" },
+    zona_segura: { tipo: "zona_segura", forma: "poligono", categoria: "Zona segura", simbolo: "", representacion: "relleno", color: "#2E7D4F" }
   };
 
   /*
@@ -826,7 +809,6 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     mostrarEl("grupo-subtipo", tipo === "peligro");
     mostrarEl("grupo-simbolo", forma === "punto");
     mostrarEl("grupo-coords", !esTrazoPuntos());
-    mostrarEl("grupo-radio", forma === "zona");
     mostrarEl("grupo-puntos", esTrazoPuntos());
     poblarRepresentacion(forma, $("f-representacion").value);
     actualizarVistaLeyenda();
@@ -887,12 +869,7 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     } else {
       const lat = Number($("f-lat").value), lng = Number($("f-lng").value);
       if (coordenadasValidas(lat, lng)) {
-        if (forma === "zona") {
-          const r = Number($("f-radio").value);
-          if (r > 0) L.circle([lat, lng], { radius: r, color, weight: 2, fillColor: color, fillOpacity: .3, dashArray: "6 5" }).addTo(capaVista);
-        } else {
-          dibujarPunto(lat, lng, color, rep, simboloElemento()).addTo(capaVista);
-        }
+        dibujarPunto(lat, lng, color, rep, simboloElemento()).addTo(capaVista);
       }
     }
     actualizarVistaLeyenda();
@@ -905,12 +882,10 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     $("f-categoria").value = v.categoria || "";
     $("f-capa").value = v.capa || "";
     $("f-nombre").value = v.nombre || "";
-    $("f-descripcion").value = v.descripcion || "";
     $("f-simbolo").value = v.simbolo || "";
     $("f-color").value = v.color || "#2E7D4F";
     $("f-lat").value = v.lat ?? "";
     $("f-lng").value = v.lng ?? "";
-    $("f-radio").value = v.r || 120;
     puntos = Array.isArray(v.pts) ? v.pts.map(p => ({ lat: p.lat, lng: p.lng })) : [];
     actualizarFormularioElemento();
     poblarRepresentacion($("f-forma").value, v.representacion);
@@ -920,10 +895,8 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
 
   function reiniciarFormularioElemento() {
     editandoId = null;
-    cargarEnFormularioElemento({ tipo: "zona_segura", forma: "zona", categoria: "Zona segura", representacion: "relleno", color: "#2E7D4F" });
-    $("f-plantilla").value = "";
+    cargarEnFormularioElemento({ tipo: "zona_segura", forma: "poligono", categoria: "Zona segura", representacion: "relleno", color: "#2E7D4F" });
     $("btn-guardar").textContent = "Guardar en el mapa";
-    $("f-plantilla").required = true;
     mostrarEl("btn-cancelar", false);
   }
 
@@ -937,15 +910,27 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     actualizarFormularioElemento();
   }));
   $("f-subtipo").addEventListener("change", () => { $("f-color").value = COLOR_PELIGRO[$("f-subtipo").value] || "#B3261E"; refrescarVistaElemento(); });
-  ["f-simbolo", "f-representacion", "f-color", "f-radio", "f-lat", "f-lng", "f-categoria"].forEach(id => {
+  ["f-simbolo", "f-representacion", "f-color", "f-lat", "f-lng", "f-categoria"].forEach(id => {
     $(id).addEventListener("input", refrescarVistaElemento);
     $(id).addEventListener("change", refrescarVistaElemento);
   });
 
-  $("f-plantilla").addEventListener("change", () => {
-    const p = PLANTILLAS[$("f-plantilla").value];
+  /* Campo único: si el texto coincide con una plantilla, se aplican su tipo, forma, capa, símbolo y color */
+  function llenarListaPlantillas() {
+    const dl = $("lista-plantillas"); dl.textContent = "";
+    Object.values(PLANTILLA_LABEL).forEach(t => { const o = document.createElement("option"); o.value = t; dl.appendChild(o); });
+  }
+  llenarListaPlantillas();
+  function plantillaDeTexto(texto) {
+    const t = texto.trim().toLowerCase();
+    const clave = Object.keys(PLANTILLA_LABEL).find(k => PLANTILLA_LABEL[k].toLowerCase() === t);
+    return clave ? PLANTILLAS[clave] : null;
+  }
+  $("f-nombre").addEventListener("change", () => {
+    if (editandoId) return;
+    const p = plantillaDeTexto($("f-nombre").value);
     if (!p) return;
-    cargarEnFormularioElemento({ ...p, nombre: $("f-plantilla").selectedOptions[0].textContent, descripcion: $("f-descripcion").value, lat: $("f-lat").value || null, lng: $("f-lng").value || null, r: Number($("f-radio").value) });
+    cargarEnFormularioElemento({ ...p, nombre: $("f-nombre").value.trim(), lat: $("f-lat").value || null, lng: $("f-lng").value || null });
   });
 
   $("btn-deshacer").addEventListener("click", () => { puntos.pop(); actualizarContador(); refrescarVistaElemento(); });
@@ -961,11 +946,10 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     const categoria = $("f-categoria").value.trim(), nombre = $("f-nombre").value.trim();
     if (!categoria) return error("Escribe la categoría (aparece en la leyenda).");
     if (!nombre) return error("Escribe el nombre del elemento.");
-    if (!editandoId && !$("f-plantilla").value) return error("Elige una plantilla antes de guardar.");
+    if (!editandoId && !plantillaDeTexto(nombre)) return error("Elige una plantilla en el campo de nombre antes de guardar.");
 
     const el = {
       tipo, forma, categoria, nombre,
-      descripcion: $("f-descripcion").value.trim() || null,
       color: colorElemento(),
       simbolo: forma === "punto" && simboloElemento() ? simboloElemento() : null,
       representacion: $("f-representacion").value || null,
@@ -980,11 +964,6 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
       const lat = Number($("f-lat").value), lng = Number($("f-lng").value);
       if (!coordenadasValidas(lat, lng)) return error("La posición debe estar en Perú.");
       el.lat = lat; el.lng = lng; el.pts = null; el.r = null;
-      if (forma === "zona") {
-        const r = Number($("f-radio").value);
-        if (!(r >= 20 && r <= 1000)) return error("El radio debe estar entre 20 y 1000 metros.");
-        el.r = r;
-      }
     }
     btn.disabled = true;
     try {
@@ -1037,7 +1016,6 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
       color: el.color, lat: el.lat, lng: el.lng, r: el.r, pts: el.pts
     });
     $("btn-guardar").textContent = "Guardar cambios";
-    $("f-plantilla").required = false;
     mostrarEl("btn-cancelar", true);
     $("msg-nuevo").textContent = "Editando: " + el.nombre;
     $("msg-nuevo").className = "mensaje";
