@@ -950,6 +950,15 @@ nivel: muy alto | alto | medio | bajo (opcional)</pre>
     try {
       if (editandoId) {
         await updateDoc(doc(db, COL_ELEMENTOS, editandoId), { ...el, actualizado: serverTimestamp() });
+        const previo = elementosActuales.find(e => e.id === editandoId);
+        if (previo && previo.informeId) {
+          const inf = informesActuales.find(i => i.id === previo.informeId);
+          if (inf && inf.fichas && inf.fichas[previo.fichaIdx]) {
+            const fichas = [...inf.fichas];
+            fichas[previo.fichaIdx] = { ...fichas[previo.fichaIdx], nombre: el.nombre, color: el.color, lat: el.lat ?? fichas[previo.fichaIdx].lat, lng: el.lng ?? fichas[previo.fichaIdx].lng, descripcion: el.descripcion || "" };
+            await updateDoc(doc(db, COL_INFORMES, inf.id), { fichas });
+          }
+        }
         msg.className = "mensaje ok"; msg.textContent = "Cambios guardados.";
       } else {
         await addDoc(collection(db, COL_ELEMENTOS), { ...el, creado: serverTimestamp() });
